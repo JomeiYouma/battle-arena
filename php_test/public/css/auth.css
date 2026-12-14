@@ -1,4 +1,4 @@
-/* ===== AUTHENTICATION STYLES (login, register, auth_helper) ===== */
+/* ===== AUTHENTICATION STYLES (login, register) ===== */
 
 /* Auth body for centered layout */
 .auth-body {
@@ -135,7 +135,7 @@
     margin-top: 5px;
 }
 
-/* Auth helper specific */
+/* Password input and submit button */
 .auth-box input[type="password"] {
     width: 100%;
     padding: 12px;
