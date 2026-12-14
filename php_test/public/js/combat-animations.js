@@ -1,19 +1,19 @@
 /**
- * SYSTÈME D'ANIMATIONS DE COMBAT PARTAGÉ
- * Utilisé par single_player.php et multiplayer.php
+ * SHARED COMBAT ANIMATION SYSTEM
+ * Used by single_player.php and multiplayer.php
  * 
- * Configuration requise globalement:
+ * Required global configuration:
  * - combatAnimConfig.getActorContainer(isMe)
  * - combatAnimConfig.getTargetContainer(isMe)
  * - combatAnimConfig.getActorFighter(isMe)
  * - combatAnimConfig.updateStats(states)
  * - combatAnimConfig.triggerHitAnimation(fighter)
  * 
- * Variable optionnelle:
- * - ASSET_BASE_PATH: chemin vers le dossier public/ (défini par PHP)
+ * Optional variable:
+ * - ASSET_BASE_PATH: path to the public/ folder (set by PHP)
  */
 
-// Helper pour construire les chemins d'assets
+// Builds asset paths
 function getAssetPath(relativePath) {
     const basePath = (typeof ASSET_BASE_PATH !== 'undefined') ? ASSET_BASE_PATH : '';
     return basePath + relativePath;
@@ -38,7 +38,7 @@ async function playTurnAnimations(turnActions) {
 
 function playBlessingAnimation(action) {
     return new Promise(resolve => {
-        // Déterminer si c'est l'action de l'acteur ou du cible
+        // Is this the actor's or the target's blessing?
         const isMe = combatAnimConfig.isMyAction(action.actor);
         
         const actorContainer = combatAnimConfig.getActorContainer(isMe);

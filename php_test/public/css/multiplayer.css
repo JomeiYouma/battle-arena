@@ -225,8 +225,8 @@
     display: none;
 }
 
-/* ===== ALIASES POUR COMPOSANT PARTAGÉ ===== */
-/* Le composant selection-screen.php utilise .player-name-input-section */
+/* ===== ALIASES FOR THE SHARED COMPONENT ===== */
+/* selection-screen.php uses .player-name-input-section */
 .player-name-input-section {
     max-width: 340px;
     margin: 0 auto 20px;

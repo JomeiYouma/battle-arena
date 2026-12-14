@@ -1,6 +1,6 @@
 <?php
 /**
- * CONTROLLER - Classe de base pour tous les contrôleurs
+ * CONTROLLER - Base class for all controllers
  */
 
 abstract class Controller {
@@ -12,31 +12,31 @@ abstract class Controller {
     }
     
     /**
-     * Définir les paramètres de route
+     * Set route parameters
      */
     public function setParams(array $params): void {
         $this->params = $params;
     }
     
     /**
-     * Rendre une vue avec des données
+     * Render a view with data
      */
     protected function render(string $viewName, array $data = [], ?string $layout = 'main'): void {
         $this->view->render($viewName, $data, $layout);
     }
     
     /**
-     * Rendre une vue partielle sans layout
+     * Render a partial view without layout
      */
     protected function renderPartial(string $viewName, array $data = []): void {
         $this->view->render($viewName, $data, null);
     }
     
     /**
-     * Redirection HTTP
+     * HTTP redirect
      */
     protected function redirect(string $url, int $statusCode = 302): void {
-        // Ajouter le basePath si l'URL commence par /
+        // Prefix the base path when the URL starts with /
         if (strpos($url, '/') === 0 && strpos($url, '//') !== 0) {
             $url = '/nodeTest2/mood-checker/php_test/app' . $url;
         }
@@ -45,7 +45,7 @@ abstract class Controller {
     }
     
     /**
-     * Réponse JSON
+     * JSON response
      */
     protected function json(array $data, int $statusCode = 200): void {
         http_response_code($statusCode);
@@ -55,7 +55,7 @@ abstract class Controller {
     }
     
     /**
-     * Vérifier si l'utilisateur est connecté, sinon rediriger
+     * Require a logged-in user, otherwise redirect
      */
     protected function requireAuth(string $redirectTo = '/login'): void {
         if (!User::isLoggedIn()) {
@@ -64,7 +64,7 @@ abstract class Controller {
     }
     
     /**
-     * Vérifier si l'utilisateur est admin
+     * Is the user an admin?
      */
     protected function requireAdmin(string $redirectTo = '/'): void {
         if (!User::isLoggedIn() || !User::isAdmin()) {
@@ -73,21 +73,21 @@ abstract class Controller {
     }
     
     /**
-     * Récupérer un paramètre POST
+     * Read a POST parameter
      */
     protected function post(string $key, $default = null) {
         return $_POST[$key] ?? $default;
     }
     
     /**
-     * Récupérer un paramètre GET
+     * Read a GET parameter
      */
     protected function get(string $key, $default = null) {
         return $_GET[$key] ?? $default;
     }
     
     /**
-     * Récupérer le corps JSON de la requête
+     * Read the JSON request body
      */
     protected function getJsonBody(): ?array {
         $input = file_get_contents('php://input');
@@ -95,14 +95,14 @@ abstract class Controller {
     }
     
     /**
-     * Vérifier si la requête est POST
+     * Is this a POST request?
      */
     protected function isPost(): bool {
         return $_SERVER['REQUEST_METHOD'] === 'POST';
     }
     
     /**
-     * Vérifier si c'est une requête AJAX
+     * Is this an AJAX request?
      */
     protected function isAjax(): bool {
         return !empty($_SERVER['HTTP_X_REQUESTED_WITH']) 
@@ -110,7 +110,7 @@ abstract class Controller {
     }
     
     /**
-     * Définir un message flash en session
+     * Set a flash message in the session
      */
     protected function flash(string $type, string $message): void {
         $_SESSION['flash'] = [
@@ -120,7 +120,7 @@ abstract class Controller {
     }
     
     /**
-     * Récupérer et consommer le message flash
+     * Read and consume the flash message
      */
     protected function getFlash(): ?array {
         if (isset($_SESSION['flash'])) {

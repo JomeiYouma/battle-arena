@@ -1,5 +1,5 @@
 <?php
-/** WHEELOFFORTUNE - Bénédiction Roue de Fortune */
+/** WHEELOFFORTUNE - "Roue de Fortune" blessing */
 
 require_once __DIR__ . '/../Blessing.php';
 
@@ -16,7 +16,7 @@ class WheelOfFortune extends Blessing {
     public function modifyRoll(int $min, int $max): ?array {
         $center = ($min + $max) / 2;
         $span = ($max - $min) / 2;
-        $newSpan = $span * 2; // Doubler la portée
+        $newSpan = $span * 2; // Double the range
         return [
             'min' => floor($center - $newSpan),
             'max' => ceil($center + $newSpan)

@@ -1,5 +1,5 @@
 <?php
-/** STATREDISTRIBUTIONEFFECT - Répartition équitable des stats */
+/** STATREDISTRIBUTIONEFFECT - Evenly redistributes stats */
 
 class StatRedistributionEffect extends StatusEffect {
     private bool $applied = false;

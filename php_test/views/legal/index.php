@@ -1,5 +1,5 @@
 <?php
-/** VUE: Legal - Mentions légales, RGPD et crédits */
+/** VIEW: Legal - legal notice, GDPR and credits */
 ?>
 
 <div class="legal-container">

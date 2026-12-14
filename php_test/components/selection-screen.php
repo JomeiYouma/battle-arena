@@ -1,5 +1,5 @@
 <?php
-/** SELECTION-SCREEN - Composant de sélection héros/bénédictions */
+/** SELECTION-SCREEN - Hero/blessing selection component */
 
 if (!function_exists('getHeroesList')) {
     include __DIR__ . '/selection-utils.php';
@@ -32,7 +32,7 @@ function renderSelectionScreen($config = []) {
             <input type="hidden" name="position" value="<?php echo htmlspecialchars($position); ?>">
         <?php endif; ?>
         
-        <!-- Champ nom du joueur (pour multiplayer) -->
+        <!-- Player name field (multiplayer) -->
         <?php if ($showPlayerNameInput): ?>
             <?php if ($displayNameIsStatic && $displayNameValue): ?>
             <div class="player-name-input-section highlighted">
@@ -56,7 +56,7 @@ function renderSelectionScreen($config = []) {
                 <h3 class="selection-column-title">⚔️ Héros</h3>
                 <div class="hero-list hero-list-scroll">
                     <?php foreach ($personnages as $perso): 
-                        // Charger la classe pour obtenir les actions
+                        // Load the class to list its actions
                         $actions = getHeroActions($perso);
                     ?>
                         <label class="hero-row">
@@ -100,7 +100,7 @@ function renderSelectionScreen($config = []) {
                         </div>
                     </label>
                     <?php foreach ($blessingsList as $b): 
-                        // Charger la classe de bénédiction pour obtenir les actions
+                        // Load the blessing class to list its actions
                         $blessingActions = getBlessingActions($b['id']);
                     ?>
                         <label class="hero-row blessing-row">
@@ -140,5 +140,5 @@ function renderSelectionScreen($config = []) {
 </div>
 
 <?php
-} // Fin de renderSelectionScreen()
+} // end renderSelectionScreen()
 ?>

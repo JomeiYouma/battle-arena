@@ -1,5 +1,5 @@
 <?php
-/** IMMUNITYEFFECT - Immunité aux effets négatifs */
+/** IMMUNITYEFFECT - Immunity to negative effects */
 
 class ImmunityEffect extends StatusEffect {
     
@@ -8,11 +8,11 @@ class ImmunityEffect extends StatusEffect {
     }
 
     public function resolveDamage(Personnage $target): ?array {
-        return null; // Pas de dégâts, juste préventif
+        return null; // No damage, preventive only
     }
 
     public function resolveStats(Personnage $target): ?array {
-        // Logique préventive gérée dans Personnage::addStatusEffect
+        // Prevention is handled in Personnage::addStatusEffect
         return [
             'log' => "🛡️ " . $target->getName() . " est immunisé aux effets !",
             'emoji' => $this->emoji,

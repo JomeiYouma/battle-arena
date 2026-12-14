@@ -1,5 +1,5 @@
 <?php
-/** ELECTRIQUE - Vitesse extrême et paralysie */
+/** ELECTRIQUE - Extreme speed and paralysis */
 
 class Electrique extends Personnage {
     

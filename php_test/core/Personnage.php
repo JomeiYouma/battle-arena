@@ -1,5 +1,5 @@
 <?php
-/** PERSONNAGE - Classe abstraite de base pour les héros */
+/** PERSONNAGE - Abstract base class for heroes */
 
 require_once __DIR__ . '/StatusEffect.php';
 require_once __DIR__ . '/Blessing.php';
@@ -7,37 +7,37 @@ require_once __DIR__ . '/effects/DestinyLinkEffect.php';
 
 abstract class Personnage {
     const MAX_PV = 250;
-    const MAX_DEF = 50;  // Cap de défense
+    const MAX_DEF = 50;  // Defense cap
 
     protected static $nbPersonnages = 0;
 
     protected $pv;
     protected $atk;
     protected $def;
-    protected $speed;  // Vitesse - détermine l'ordre d'action
+    protected $speed;  // Speed - determines action order
     protected $name;
     protected $basePv;
-    protected $baseAtk;  // ATK de base pour les buffs
-    protected $baseDef;  // DEF de base pour les buffs
+    protected $baseAtk;  // Base ATK, used to revert buffs
+    protected $baseDef;  // Base DEF, used to revert buffs
     protected $type;
     protected $isEvading = false;
 
-    // --- SYSTÈME DE PP (Power Points) ---
+    // --- PP SYSTEM (Power Points) ---
     protected $pp = [];
 
-    // --- SYSTÈME DE BUFFS TEMPORAIRES ---
+    // --- TEMPORARY BUFFS ---
     protected $activeBuffs = [];
 
-    // --- NOUVEAU SYSTÈME D'EFFETS DE STATUT (POO) ---
+    // --- STATUS EFFECTS (OOP) ---
     /** @var StatusEffect[] */
     protected array $statusEffects = [];
 
 
-    // --- SYSTÈME DE BÉNÉDICTIONS ---
+    // --- BLESSINGS ---
     /** @var Blessing[] */
     protected array $blessings = [];
     
-    // --- RÉFÉRENCE À L'ADVERSAIRE ACTUEL ---
+    // --- CURRENT OPPONENT REFERENCE ---
     protected ?Personnage $currentOpponent = null;
     
     public function setCurrentOpponent(?Personnage $opponent): void {
@@ -74,15 +74,15 @@ abstract class Personnage {
     }
 
     public function triggerHealHooks(int $amount, ?Personnage $opponent = null): void {
-        // Déclencher sur ses propres blessings
+        // Trigger own blessings
         foreach ($this->blessings as $blessing) {
             $blessing->onHeal($this, $amount);
         }
         
-        // Utiliser l'adversaire passé en paramètre, ou currentOpponent par défaut
+        // Use the opponent passed in, or fall back to currentOpponent
         $opp = $opponent ?? $this->currentOpponent;
         
-        // Déclencher sur les blessings de l'adversaire (passifs "sur le terrain")
+        // Trigger the opponent's blessings ("on the field" passives)
         if ($opp !== null) {
             foreach ($opp->getBlessings() as $blessing) {
                 $blessing->onHeal($this, $amount);
@@ -94,10 +94,10 @@ abstract class Personnage {
         return $this->pp[$actionKey]['current'] ?? 0;
     }
 
-    // Compteur d'actions réussies (pour scaling Décharge)
+    // Successful action counter (used to scale Décharge)
     protected int $successfulActionsCount = 0;
 
-    // --- CONSTRUCTEUR ---
+    // --- CONSTRUCTOR ---
     public function __construct($pv, $atk, $name, $def = 5, $type = "Personnage", $speed = 10) {
         self::$nbPersonnages++;
         $this->name = $name;
@@ -113,7 +113,7 @@ abstract class Personnage {
     }
 
     /**
-     * Initialise les PP pour chaque action (appelé après construction)
+     * Initialise PP for each action (called after construction)
      */
     protected function initializePP(): void {
         $actions = $this->getAvailableActions();
@@ -128,7 +128,7 @@ abstract class Personnage {
     }
 
 
-    // --- MÉTHODE STATIQUE ---
+    // --- STATIC METHOD ---
     public static function getNbPersonnages() {
         return self::$nbPersonnages;
     }
@@ -147,7 +147,7 @@ abstract class Personnage {
     }
 
     public function getBaseSpeed() {
-        return $this->speed; // speed n'a pas de version modifiable séparée
+        return $this->speed; // speed has no separate modifiable value
     }
 
     public function getAtk() {
@@ -230,8 +230,8 @@ abstract class Personnage {
     }
 
     /**
-     * Vérifie si une action est bloquée par un effet de statut (ex: paralysie)
-     * @return string|null Nom de l'effet bloquant ou null si libre
+     * Check whether actions are blocked by a status effect (e.g. paralysis)
+     * @return string|null Name of the blocking effect, or null if free to act
      */
     public function checkActionBlock(): ?string {
         foreach ($this->statusEffects as $effect) {
@@ -239,7 +239,7 @@ abstract class Personnage {
                 return $effect->getName();
             }
         }
-        return null; // Pas de blocage
+        return null;
     }
 
     // --- SETTERS ---
@@ -251,7 +251,7 @@ abstract class Personnage {
 
     public function setDef($def) {
         if ($def >= 0) {
-            $this->def = min($def, self::MAX_DEF);  // Cap à MAX_DEF
+            $this->def = min($def, self::MAX_DEF);
         }
     }
 
@@ -289,7 +289,7 @@ abstract class Personnage {
         $this->speed = $value;
     }
 
-    // --- MÉTHODES DE BASE ---
+    // --- BASE METHODS ---
     public function cri() {
         return "YOU SHALL NOT PASS !";
     }
@@ -299,14 +299,14 @@ abstract class Personnage {
     }
 
     /**
-     * Attaque de base - Inflige des dégâts réduits par la défense de la cible
-     * Dégâts aléatoires dans une fourchette
+     * Basic attack - deals damage reduced by the target's defense
+     * Damage is randomised within a range
      */
     public function attack(Personnage $target): string {
-        // Dégâts aléatoires (+/- 2 de la valeur de base)
+        // Random damage (+/- 2 around the base value)
         $baseDamage = max(1, $this->atk - $target->getDef());
         $damage = $baseDamage + $this->roll(-2, 2);
-        $damage = max(1, $damage);  // Minimum 1 dégât
+        $damage = max(1, $damage);
         
         $target->setPv($target->getPv() - $damage);
 
@@ -318,15 +318,14 @@ abstract class Personnage {
     }
 
     /**
-     * MÉTHODE ABSTRAITE : Chaque classe enfant DOIT définir ses actions
-     * TODO [À RECODER] : Personnalise les actions pour chaque classe
+     * ABSTRACT METHOD: every subclass MUST define its actions
      * 
-     * Format attendu :
+     * Expected format:
      * [
      *     'action_key' => [
-     *         'label' => 'Nom affiché',
-     *         'description' => 'Description pour l\'infobulle',
-     *         'method' => 'nom_de_la_methode',
+     *         'label' => 'Displayed name',
+     *         'description' => 'Tooltip description',
+     *         'method' => 'method_name',
      *         'needsTarget' => true/false
      *     ]
      * ]
@@ -334,7 +333,7 @@ abstract class Personnage {
     abstract public function getAvailableActions(): array;
 
     /**
-     * Retourne la description complète du personnage pour les infobulles
+     * Return the full character description for tooltips
      */
     public function getTooltipDescription(): string {
         $actions = $this->getAvailableActions();
@@ -351,10 +350,10 @@ abstract class Personnage {
         return $desc;
     }
 
-    // --- BUFFS TEMPORAIRES ---
+    // --- TEMPORARY BUFFS ---
 
     /**
-     * Ajoute un buff temporaire (ex: +10 ATK pendant 2 tours)
+     * Add a temporary buff (e.g. +10 ATK for 2 turns)
      */
     public function addBuff(string $name, string $stat, int $value, int $duration): void {
         $this->activeBuffs[$name] = [
@@ -363,7 +362,7 @@ abstract class Personnage {
             'duration' => $duration
         ];
         
-        // Applique immédiatement le buff
+        // Apply the buff immediately
         if ($stat === 'atk') {
             $this->atk += $value;
         } elseif ($stat === 'def') {
@@ -372,8 +371,8 @@ abstract class Personnage {
     }
 
     /**
-     * Décrémente la durée des buffs et retire ceux expirés
-     * @return array Logs des buffs expirés
+     * Decrement buff durations and remove expired ones
+     * @return array Logs for expired buffs
      */
     public function decrementBuffDurations(): array {
         $logs = [];
@@ -382,7 +381,7 @@ abstract class Personnage {
             $this->activeBuffs[$name]['duration']--;
             
             if ($this->activeBuffs[$name]['duration'] <= 0) {
-                // Retire le buff
+                // Revert the buff
                 if ($buff['stat'] === 'atk') {
                     $this->atk -= $buff['value'];
                 } elseif ($buff['stat'] === 'def') {
@@ -398,24 +397,24 @@ abstract class Personnage {
     }
 
     /**
-     * Retourne les buffs actifs
+     * Return active buffs
      */
     public function getActiveBuffs(): array {
         return $this->activeBuffs;
     }
 
-    // --- EFFETS DE STATUT ---
+    // --- STATUS EFFECTS ---
 
     /**
-     * Ajoute un effet de statut au personnage
-     * @param StatusEffect $effect L'effet à ajouter
-     * @param ?Personnage $source Le personnage qui applique l'effet (pour les hooks de blessing)
+     * Add a status effect to the character
+     * @param StatusEffect $effect The effect to add
+     * @param ?Personnage $source The character applying the effect (for blessing hooks)
      */
     public function addStatusEffect(StatusEffect $effect, ?Personnage $source = null): void {
         // Check immunity
         foreach ($this->statusEffects as $e) {
             if ($e instanceof ImmunityEffect && $effect->getName() !== 'Immunité') {
-                // Immunisé ! Si fonction onResist existe?
+                // Immune: nothing to apply
                 return; 
             }
         }
@@ -428,11 +427,11 @@ abstract class Personnage {
             }
         }
 
-        // Éviter les doublons du même type
+        // Avoid stacking duplicates of the same type
         $effectClass = get_class($effect);
         foreach ($this->statusEffects as $key => $existing) {
             if (get_class($existing) === $effectClass) {
-                // Remplace l'ancien effet par le nouveau
+                // Replace the old effect with the new one
                 $this->statusEffects[$key] = $effect;
                 $effect->onActivate($this); // Reactivate?
                 return;
@@ -443,16 +442,16 @@ abstract class Personnage {
     }
 
     /**
-     * Phase de résolution des DÉGÂTS (Phase 2-3 du tour)
-     * Applique les dégâts des effets actifs (brûlure, poison, etc.)
-     * @return array Liste des résultats pour animations
+     * DAMAGE resolution phase (turn phases 2-3)
+     * Applies damage from active effects (burn, poison, etc.)
+     * @return array Results used for animations
      */
     public function resolveDamagePhase(): array {
         $results = [];
         $toRemove = [];
 
         foreach ($this->statusEffects as $key => $effect) {
-            // Tick le délai si en attente
+            // Tick the delay while pending
             if ($effect->isPending()) {
                 $justActivated = $effect->tick();
                 if ($justActivated) {
@@ -466,16 +465,16 @@ abstract class Personnage {
                 continue;
             }
 
-            // Résoudre les dégâts
+            // Resolve damage
             $damageResult = $effect->resolveDamage($this);
             if ($damageResult !== null) {
                 $results[] = array_merge($damageResult, ['type' => 'damage']);
             }
 
-            // Tick la durée
+            // Tick the duration
             $effect->tick();
 
-            // Marquer pour suppression si expiré
+            // Mark for removal once expired
             if ($effect->isExpired()) {
                 $results[] = [
                     'type' => 'expire',
@@ -487,7 +486,7 @@ abstract class Personnage {
             }
         }
 
-        // Supprimer les effets expirés
+        // Remove expired effects
         foreach ($toRemove as $key) {
             unset($this->statusEffects[$key]);
         }
@@ -497,9 +496,9 @@ abstract class Personnage {
     }
 
     /**
-     * Phase de résolution des STATS (Phase 4-5 du tour)
-     * Applique les modifications de stats des effets (gel, etc.)
-     * @return array Liste des résultats pour animations
+     * STATS resolution phase (turn phases 4-5)
+     * Applies stat changes from effects (freeze, etc.)
+     * @return array Results used for animations
      */
     public function resolveStatsPhase(): array {
         $results = [];
@@ -517,7 +516,7 @@ abstract class Personnage {
     }
 
     /**
-     * Retourne tous les effets de statut (pour affichage)
+     * Return all status effects (for display)
      * @return StatusEffect[]
      */
     public function getStatusEffects(): array {
@@ -525,7 +524,7 @@ abstract class Personnage {
     }
 
     /**
-     * Retourne les effets actifs (non pending) pour affichage UI
+     * Return active (non-pending) effects for the UI
      */
     public function getActiveEffects(): array {
         $active = [];
@@ -543,7 +542,7 @@ abstract class Personnage {
     }
 
     /**
-     * Retourne les effets en attente pour affichage UI
+     * Return pending effects for the UI
      */
     public function getPendingEffects(): array {
         $pending = [];
@@ -561,8 +560,8 @@ abstract class Personnage {
     }
 
     /**
-     * Retourne TOUS les effets (actifs + pending) pour affichage UI complet
-     * Avec durée restante et description pour les tooltips
+     * Return ALL effects (active + pending) for the full UI view
+     * Includes remaining duration and description for tooltips
      */
     public function getAllEffectsForUI(): array {
         $effects = [];
@@ -579,8 +578,8 @@ abstract class Personnage {
     }
 
     /**
-     * Méthode legacy pour compatibilité - utilise le nouveau système
-     * @deprecated Utiliser addStatusEffect() avec un objet StatusEffect
+     * Legacy method kept for compatibility - uses the new system
+     * @deprecated Use addStatusEffect() with a StatusEffect object
      */
     public function addPendingEffect(string $name, int $turnsDelay, int $duration, int $damage, string $emoji): void {
         require_once __DIR__ . '/effects/BurningEffect.php';
@@ -589,8 +588,8 @@ abstract class Personnage {
     }
 
     /**
-     * Méthode legacy pour compatibilité
-     * @deprecated Utiliser resolveDamagePhase() + resolveStatsPhase()
+     * Legacy method kept for compatibility
+     * @deprecated Use resolveDamagePhase() + resolveStatsPhase()
      */
     public function resolveEffects(): array {
         $damageResults = $this->resolveDamagePhase();
@@ -608,14 +607,14 @@ abstract class Personnage {
     }
 
     /**
-     * Calcule les dégâts aléatoires dans une fourchette
+     * Compute random damage within a range
      */
     protected function randomDamage(int $base, int $variance = 2): int {
         return max(1, $base + $this->roll(-$variance, $variance));
     }
 
     /**
-     * Génère un nombre aléatoire en prenant en compte les bénédictions (ex: Roue de Fortune)
+     * Generate a random number, letting blessings alter it (e.g. Wheel of Fortune)
      */
     public function roll(int $min, int $max): int {
         foreach ($this->blessings as $blessing) {
@@ -628,12 +627,12 @@ abstract class Personnage {
         return rand((int)$min, (int)$max);
     }
 
-    // --- GESTION DES BÉNÉDICTIONS ---
+    // --- BLESSING MANAGEMENT ---
 
     public function addBlessing(Blessing $blessing): void {
         $this->blessings[$blessing->getId()] = $blessing;
         
-        // Initialiser les PP pour les actions du blessing
+        // Initialise PP for the blessing's actions
         $extraActions = $blessing->getExtraActions();
         foreach ($extraActions as $key => $action) {
             if (isset($action['pp'])) {
@@ -647,7 +646,7 @@ abstract class Personnage {
 
     public function removeBlessing(string $id): void {
         if (isset($this->blessings[$id])) {
-            // Supprimer les PP des actions de ce blessing
+            // Remove PP for this blessing's actions
             $blessing = $this->blessings[$id];
             $extraActions = $blessing->getExtraActions();
             foreach ($extraActions as $key => $action) {
@@ -668,7 +667,7 @@ abstract class Personnage {
     }
     
     /** 
-     * Récupère la liste des actions disponibles, y compris celles des bénédictions 
+     * Return the available actions, including blessing actions 
      */
     public function getAllActions(): array {
         $actions = $this->getAvailableActions();
@@ -679,13 +678,13 @@ abstract class Personnage {
         return $actions;
     }
 
-    // --- EXECUTION ACTIONS SPECIALES BENEDICTIONS ---
+    // --- BLESSING SPECIAL ACTIONS ---
     
     /**
-     * Exécute une action blessing par son clé
-     * @param string $actionKey La clé de l'action (ex: 'grand_conseil')
-     * @param ?Personnage $target La cible optionnelle
-     * @return string Le message de résultat
+     * Execute a blessing action by its key
+     * @param string $actionKey The action key (e.g. 'grand_conseil')
+     * @param ?Personnage $target Optional target
+     * @return string The result message
      */
     public function executeBlessingAction(string $actionKey, ?Personnage $target = null): string {
         foreach ($this->blessings as $blessing) {
@@ -694,10 +693,10 @@ abstract class Personnage {
                 return $blessing->executeAction($actionKey, $this, $target);
             }
         }
-        throw new Exception("Action blessing '$actionKey' introuvable pour " . $this->getName());
+        throw new Exception("Blessing action '$actionKey' not found for " . $this->getName());
     }
 
-    // Dynamic dispatch for blessing actions (fallback pour compatibilité)
+    // Dynamic dispatch for blessing actions (fallback for compatibility)
     public function __call($name, $arguments) {
         // Try to find and execute a blessing action
         foreach ($this->blessings as $blessing) {
@@ -709,30 +708,30 @@ abstract class Personnage {
                 }
             }
         }
-        throw new Exception("Méthode $name inexistante sur " . get_class($this));
+        throw new Exception("Undefined method $name on " . get_class($this));
     }
 
     // --- PP (Power Points) ---
 
     /**
-     * Retourne tous les PP
+     * Return all PP
      */
     public function getPP(): array {
         return $this->pp;
     }
 
     /**
-     * Retourne les PP pour une action spécifique
+     * Return PP for a given action
      */
     public function getPPForAction(string $actionKey): ?array {
         return $this->pp[$actionKey] ?? null;
     }
 
     /**
-     * Vérifie si une action peut être utilisée (assez de PP)
+     * Check whether an action can be used (enough PP)
      */
     public function canUseAction(string $actionKey): bool {
-        // L'attaque de base n'a pas de PP (illimité)
+        // The basic attack has no PP (unlimited)
         if (!isset($this->pp[$actionKey])) {
             return true;
         }
@@ -740,12 +739,12 @@ abstract class Personnage {
     }
 
     /**
-     * Utilise un PP pour une action
-     * @return bool True si PP utilisé avec succès
+     * Spend one PP for an action
+     * @return bool True if a PP was spent
      */
     public function usePP(string $actionKey): bool {
         if (!isset($this->pp[$actionKey])) {
-            return true; // Pas de PP = illimité
+            return true; // No PP entry means unlimited
         }
         
         if ($this->pp[$actionKey]['current'] <= 0) {
@@ -757,11 +756,11 @@ abstract class Personnage {
     }
 
     /**
-     * Retourne le texte formaté des PP pour une action
+     * Return the formatted PP text for an action
      */
     public function getPPText(string $actionKey): string {
         if (!isset($this->pp[$actionKey])) {
-            return "∞"; // Illimité
+            return "∞"; // Unlimited
         }
         return $this->pp[$actionKey]['current'] . "/" . $this->pp[$actionKey]['max'];
     }

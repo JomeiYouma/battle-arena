@@ -1,5 +1,5 @@
 <?php
-/** RACHARIOT - Bénédiction Chariot de Fracas */
+/** RACHARIOT - "Chariot de Fracas" blessing */
 
 require_once __DIR__ . '/../Blessing.php';
 require_once __DIR__ . '/../StatusEffect.php';

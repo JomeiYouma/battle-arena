@@ -1,5 +1,5 @@
 <?php
-/** TEAM-HERO-SELECTOR - Sélecteur de héros pour équipe */
+/** TEAM-HERO-SELECTOR - Hero picker for a team slot */
 
 if (!function_exists('getHeroesList')) {
     include __DIR__ . '/selection-utils.php';
@@ -19,7 +19,7 @@ function renderTeamHeroSelector($teamId, $position) {
         <input type="hidden" name="blessing_id" id="selectedBlessingId" value="">
         
         <div class="selection-columns">
-            <!-- HÉROS -->
+            <!-- HEROES -->
             <div class="selection-column heroes-column">
                 <h3 class="selection-column-title">⚔️ Héros</h3>
                 <div class="hero-list hero-list-scroll">
@@ -47,7 +47,7 @@ function renderTeamHeroSelector($teamId, $position) {
                 </div>
             </div>
 
-            <!-- BÉNÉDICTIONS -->
+            <!-- BLESSINGS -->
             <div class="selection-column blessings-column">
                 <h3 class="selection-column-title">✨ Bénédiction</h3>
                 <div class="blessings-list">
@@ -65,13 +65,13 @@ function renderTeamHeroSelector($teamId, $position) {
             </div>
         </div>
 
-        <!-- Affichage de la sélection -->
+        <!-- Current selection -->
         <div class="selection-summary">
             <div id="selectedHeroDisplay" class="selected-display">Aucun héros sélectionné</div>
             <div id="selectedBlessingDisplay" class="selected-display">Aucune bénédiction sélectionnée</div>
         </div>
 
-        <!-- Boutons -->
+        <!-- Buttons -->
         <div class="form-actions">
             <button type="submit" class="btn-success">Ajouter à l'équipe</button>
             <button type="button" class="btn-secondary" onclick="closeHeroSelector()">Annuler</button>
@@ -277,16 +277,16 @@ let selectedTeamBlessing = null;
 function selectTeamHero(heroData) {
     selectedTeamHero = heroData;
     
-    // Mettre à jour l'input caché
+    // Update the hidden input
     document.getElementById('selectedHeroId').value = heroData.id;
     
-    // Marquer comme sélectionné visuellement
+    // Highlight the selection
     document.querySelectorAll('.hero-card').forEach(card => {
         card.classList.remove('selected');
     });
     event.target.closest('.hero-card').classList.add('selected');
     
-    // Mettre à jour l'affichage
+    // Refresh the display
     const display = document.getElementById('selectedHeroDisplay');
     display.textContent = '✅ ' + heroData.name + ' (' + heroData.type + ')';
     display.classList.add('has-selection');
@@ -295,16 +295,16 @@ function selectTeamHero(heroData) {
 function selectTeamBlessing(blessingId) {
     selectedTeamBlessing = blessingId;
     
-    // Mettre à jour l'input caché
+    // Update the hidden input
     document.getElementById('selectedBlessingId').value = blessingId || '';
     
-    // Marquer comme sélectionné visuellement
+    // Highlight the selection
     document.querySelectorAll('.blessing-card').forEach(card => {
         card.classList.remove('selected');
     });
     event.target.closest('.blessing-card').classList.add('selected');
     
-    // Mettre à jour l'affichage
+    // Refresh the display
     const display = document.getElementById('selectedBlessingDisplay');
     if (blessingId) {
         const blessingName = event.target.closest('.blessing-card').querySelector('.blessing-name').textContent;
@@ -315,7 +315,7 @@ function selectTeamBlessing(blessingId) {
     display.classList.add('has-selection');
 }
 
-// Validation du formulaire
+// Form validation
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.querySelector('.hero-selection-form');
     if (form) {

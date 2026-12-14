@@ -1,5 +1,5 @@
 /* ===== MULTIPLAYER MODE SELECTION STYLES ===== */
-/* Page de sélection du mode multijoueur (1v1 ou 5v5) */
+/* Multiplayer mode selection page (1v1 or 5v5) */
 
 .mode-selection-header {
     text-align: center;
@@ -97,10 +97,6 @@
     margin-top: auto;
 }
 
-/* .mode-card:hover .mode-btn {
-    background: var(--primary-red);
-    color: #000;
-} */
 
 /* 1v1 Card - Blue Theme */
 .card-1v1 {

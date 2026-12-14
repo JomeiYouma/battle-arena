@@ -1,6 +1,6 @@
 <?php
 /**
- * BurningEffect - Dégâts de brûlure par tour. Dégâts = 0.2 * ATK + 4
+ * BurningEffect - Burn damage each turn. Damage = 0.2 * ATK + 4
  */
 require_once __DIR__ . '/../StatusEffect.php';
 

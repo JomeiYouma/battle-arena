@@ -1,6 +1,6 @@
 <?php
 /**
- * LAYOUT HOME - Template pour la page d'accueil (sans footer)
+ * LAYOUT HOME - Home page template (no footer)
  */
 
 $pageTitle = $pageTitle ?? 'Horus Battle Arena';
@@ -28,7 +28,7 @@ $extraCss = $extraCss ?? [];
 </div>
 <?php endif; ?>
 
-<!-- Contenu principal -->
+<!-- Main content -->
 <?= $content ?>
 
 </body>

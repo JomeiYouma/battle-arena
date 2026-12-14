@@ -1,4 +1,4 @@
-<!-- DÉCOR ANIMÉ - Braises flottantes -->
+<!-- ANIMATED BACKGROUND - floating embers -->
 <div class="embers-container">
     <div class="ember"></div>
     <div class="ember"></div>
@@ -10,33 +10,33 @@
     <div class="ember"></div>
 </div>
 
-<!-- ÉLÉMENT CENTRAL INTERACTIF -->
+<!-- INTERACTIVE CENTREPIECE -->
 <div class="geometric-container" id="geometricContainer">
-    <!-- Anneaux concentriques -->
+    <!-- Concentric rings -->
     <div class="hexagon-ring ring-1"></div>
     <div class="hexagon-ring ring-2"></div>
     <div class="hexagon-ring ring-3"></div>
     <div class="hexagon-ring ring-4"></div>
     <div class="hexagon-ring ring-5"></div>
     
-    <!-- Particules orbitales -->
+    <!-- Orbiting particles -->
     <div class="orbital-particle p1"></div>
     <div class="orbital-particle p2"></div>
     <div class="orbital-particle p3"></div>
     <div class="orbital-particle p4"></div>
     
-    <!-- Triangles décoratifs -->
+    <!-- Decorative triangles -->
     <div class="triangle t1"></div>
     <div class="triangle t2"></div>
     <div class="triangle t3"></div>
     
-    <!-- Lignes de connexion -->
+    <!-- Connecting lines -->
     <div class="connection-line l1"></div>
     <div class="connection-line l2"></div>
     <div class="connection-line l3"></div>
     <div class="connection-line l4"></div>
     
-    <!-- Cœur central -->
+    <!-- Central core -->
     <div class="center-core">
         <div class="inner-core"></div>
     </div>
@@ -67,7 +67,7 @@
         </a>
     <?php endif; ?>
     
-    <!-- DEBUG TOOLS (visible localement) -->
+    <!-- DEBUG TOOLS (localhost only) -->
     <?php if ($isLocalhost): ?>
         <a href="<?= View::url('/debug') ?>" class="menu-btn debug-btn">
             Debug
@@ -76,7 +76,7 @@
 </div>
 
 <script>
-    // Effet de suivi de souris
+    // Mouse-follow effect
     const container = document.getElementById('geometricContainer');
     document.addEventListener('mousemove', (e) => {
         const x = (e.clientX / window.innerWidth - 0.5) * 30;

@@ -1,5 +1,5 @@
 <?php
-/** API - Queue & Combat multijoueur */
+/** API - Multiplayer queue & combat */
 
 ini_set('display_errors', 0);
 error_reporting(E_ALL);
@@ -24,7 +24,7 @@ try {
                 throw new Exception("Héros non sélectionné");
             }
             
-            // Récupérer stats du héros depuis la BDD
+            // Load hero stats from the database
             $heroManager = new HeroManager();
             $heroModel = null;
             $allHeroes = $heroManager->getAll();
@@ -38,7 +38,7 @@ try {
             if (!$heroModel) throw new Exception("Héros invalide");
             $heroData = $heroModel->toArray();
             
-            // Récupérer le display_name
+            // Get the display_name
             $displayName = isset($_POST['display_name']) && !empty(trim($_POST['display_name'])) 
                 ? trim($_POST['display_name']) 
                 : $heroData['name'];
@@ -51,7 +51,7 @@ try {
             $blessingId = $_POST['blessing_id'] ?? null;
             $_SESSION['queueBlessingId'] = $blessingId;
             
-            // Récupérer l'ID utilisateur si connecté
+            // User ID, if logged in
             $userId = User::isLoggedIn() ? User::getCurrentUserId() : null;
             
             $queue = new MatchQueue();
@@ -83,10 +83,10 @@ try {
             }
             
             $displayName = $input['display_name'] ?? 'Joueur';
-            $teamName = $input['team_name'] ?? $displayName; // Nom de l'équipe (peut être différent du display_name)
+            $teamName = $input['team_name'] ?? $displayName; // Team name (may differ from display_name)
             $blessingId = $input['blessing_id'] ?? null;
             
-            // Stocker dans la session
+            // Store in the session
             $_SESSION['queue5v5StartTime'] = time();
             $_SESSION['queue5v5Team'] = $input['team'];
             $_SESSION['queue5v5DisplayName'] = $displayName;
@@ -94,7 +94,7 @@ try {
             $_SESSION['queue5v5BlessingId'] = $blessingId;
             $_SESSION['queue5v5Status'] = 'waiting';
             
-            // Ajouter à un fichier de queue
+            // Append to the queue file
             $queueFile = DATA_PATH . '/queue_5v5.json';
             $queue5v5 = file_exists($queueFile) ? json_decode(file_get_contents($queueFile), true) : [];
             
@@ -115,17 +115,14 @@ try {
         
         // ===== POLL QUEUE 5v5 =====
         case 'poll_queue_5v5':
-            error_log("poll_queue_5v5: sessionId=$sessionId");
             
             if (!isset($_SESSION['queue5v5Status'])) {
-                error_log("poll_queue_5v5: NOT in queue");
                 echo json_encode(['status' => 'error', 'message' => 'Pas dans la queue']);
                 break;
             }
             
-            // Vérifier si un match a été créé
+            // Has a match been created?
             if (isset($_SESSION['matchId'])) {
-                error_log("poll_queue_5v5: Already matched, matchId=" . $_SESSION['matchId']);
                 echo json_encode([
                     'status' => 'matched',
                     'match_id' => $_SESSION['matchId']
@@ -134,19 +131,18 @@ try {
                 break;
             }
             
-            // Vérifier s'il y a d'autres joueurs dans la queue
+            // Are other players queued?
             $queueFile = DATA_PATH . '/queue_5v5.json';
             if (file_exists($queueFile)) {
                 $queue5v5 = json_decode(file_get_contents($queueFile), true);
                 
-                // NETTOYAGE: Supprimer les entrées obsolètes (plus de 2 minutes)
-                $cleanupTimeout = 120; // 2 minutes
+                // CLEANUP: drop stale entries (older than 2 minutes)
+                $cleanupTimeout = 120;
                 $now = time();
                 $cleaned = false;
                 foreach ($queue5v5 as $sid => $player) {
                     $joinedAt = $player['joined_at'] ?? 0;
                     if (($now - $joinedAt) > $cleanupTimeout && !isset($player['match_id'])) {
-                        error_log("poll_queue_5v5: Removing stale player $sid (joined " . ($now - $joinedAt) . "s ago)");
                         unset($queue5v5[$sid]);
                         $cleaned = true;
                     }
@@ -155,16 +151,13 @@ try {
                     file_put_contents($queueFile, json_encode($queue5v5, JSON_PRETTY_PRINT));
                 }
                 
-                error_log("poll_queue_5v5: Queue has " . count($queue5v5) . " players");
-                
-                // D'abord vérifier si ce joueur a déjà été matché
+                // First, check whether this player was already matched
                 if (isset($queue5v5[$sessionId]['match_id'])) {
                     $matchId = $queue5v5[$sessionId]['match_id'];
-                    error_log("poll_queue_5v5: Player already matched in queue file, matchId=$matchId");
                     $_SESSION['matchId'] = $matchId;
                     unset($_SESSION['queue5v5Status']);
                     
-                    // Retirer de la queue
+                    // Remove from the queue
                     unset($queue5v5[$sessionId]);
                     file_put_contents($queueFile, json_encode($queue5v5, JSON_PRETTY_PRINT));
                     
@@ -175,17 +168,15 @@ try {
                     break;
                 }
                 
-                // Chercher un adversaire
+                // Look for an opponent
                 foreach ($queue5v5 as $sid => $player) {
-                    error_log("poll_queue_5v5: Checking player $sid (current=$sessionId, has_match_id=" . (isset($player['match_id']) ? 'yes' : 'no') . ")");
                     
                     if ($sid !== $sessionId && !isset($player['match_id'])) {
-                        // Match trouvé ! Créer le match
-                        error_log("poll_queue_5v5: MATCH FOUND! Creating match between $sessionId and $sid");
+                        // Match found: create it
                         $matchId = uniqid('match_5v5_');
                         $now = time();
                         
-                        // Récupérer les données du joueur courant depuis la queue (plus fiable que la session)
+                        // Read the current player's data from the queue (more reliable than the session)
                         $currentPlayerData = $queue5v5[$sessionId] ?? null;
                         $currentDisplayName = $currentPlayerData['display_name'] ?? $_SESSION['queue5v5DisplayName'] ?? 'Joueur 1';
                         $currentTeamName = $currentPlayerData['team_name'] ?? $_SESSION['queue5v5TeamName'] ?? $currentDisplayName;
@@ -226,23 +217,21 @@ try {
                             'last_update' => $now
                         ];
                         
-                        // Sauvegarder le match
+                        // Save the match
                         $matchesDir = DATA_PATH . '/matches/';
                         if (!is_dir($matchesDir)) {
                             mkdir($matchesDir, 0777, true);
                         }
                         
                         $matchFile = $matchesDir . $matchId . '.json';
-                        $saved = file_put_contents($matchFile, json_encode($matchData, JSON_PRETTY_PRINT));
-                        error_log("5v5 Match file created: $matchFile (saved: $saved bytes)");
+                        file_put_contents($matchFile, json_encode($matchData, JSON_PRETTY_PRINT));
                         
-                        // Initialiser le combat
+                        // Initialise the combat
                         $stateFile = $matchesDir . $matchId . '.state';
                         try {
                             $combat = TeamCombat::create($matchData['player1'], $matchData['player2']);
                             if ($combat) {
                                 $combat->save($stateFile);
-                                error_log("5v5 Combat state created: $stateFile");
                             } else {
                                 error_log("ERROR: TeamCombat::create() returned null");
                             }
@@ -250,16 +239,16 @@ try {
                             error_log("ERROR creating TeamCombat: " . $e->getMessage());
                         }
                         
-                        // Marquer les deux joueurs comme matchés AVEC le match_id
+                        // Mark both players as matched, WITH the match_id
                         $queue5v5[$sid]['match_id'] = $matchId;
                         $queue5v5[$sessionId]['match_id'] = $matchId;
                         file_put_contents($queueFile, json_encode($queue5v5, JSON_PRETTY_PRINT));
                         
-                        // Stocker dans la session
+                        // Store in the session
                         $_SESSION['matchId'] = $matchId;
                         unset($_SESSION['queue5v5Status']);
                         
-                        // Retirer le joueur courant de la queue
+                        // Remove the current player from the queue
                         unset($queue5v5[$sessionId]);
                         file_put_contents($queueFile, json_encode($queue5v5, JSON_PRETTY_PRINT));
                         
@@ -267,12 +256,12 @@ try {
                             'status' => 'matched',
                             'match_id' => $matchId
                         ]);
-                        break 2; // Sortir du foreach et du switch
+                        break 2; // Leave both the foreach and the switch
                     }
                 }
             }
             
-            // Toujours en attente
+            // Still waiting
             echo json_encode(['status' => 'waiting']);
             break;
         
@@ -283,18 +272,18 @@ try {
                 break;
             }
             
-            // Créer une équipe bot aléatoire avec HeroManager
+            // Build a random bot team with HeroManager
             $heroManager = new HeroManager();
             $allHeroModels = $heroManager->getAll();
             shuffle($allHeroModels);
             $botTeamModels = array_slice($allHeroModels, 0, 5);
             
-            // Convertir les Hero en format attendu par TeamCombat
+            // Convert Hero objects to the format TeamCombat expects
             $botTeam = array_map(function($hero) {
                 return $hero->toArray();
             }, $botTeamModels);
             
-            // Récupérer les données du joueur depuis la queue ou la session
+            // Player data from the queue or the session
             $queueFile = DATA_PATH . '/queue_5v5.json';
             $queue5v5 = file_exists($queueFile) ? json_decode(file_get_contents($queueFile), true) : [];
             $currentPlayerData = $queue5v5[$sessionId] ?? null;
@@ -384,7 +373,7 @@ try {
                 throw new Exception("Match non trouvé: $matchFile");
             }
             
-            // LOCK EXCLUSIF pour mise à jour last_poll
+            // EXCLUSIVE LOCK to update last_poll
             $fp = fopen($matchFile, 'r+');
             if (!flock($fp, LOCK_EX)) {
                 throw new Exception("Impossible de verrouiller le match");
@@ -398,21 +387,21 @@ try {
                 throw new Exception("Impossible de décoder le match JSON");
             }
             
-            // Déterminer le rôle
+            // Determine the role
             $isP1 = ($metaData['player1']['session'] === $sessionId);
             $myRole = $isP1 ? 'p1' : 'p2';
             $oppRole = $isP1 ? 'p2' : 'p1';
             $myPlayerKey = $isP1 ? 'player1' : 'player2';
             $oppPlayerKey = $isP1 ? 'player2' : 'player1';
             
-            // Mettre à jour mon last_poll
+            // Update our last_poll
             $now = time();
             $metaData[$myPlayerKey]['last_poll'] = $now;
             
-            // Vérifier si l'adversaire est AFK (60 secondes sans poll) - PvP et 5v5
+            // Is the opponent AFK (no poll for 60 seconds)? PvP and 5v5
             $AFK_TIMEOUT = 60;
             $opponentAFK = false;
-            $isPvPMatch = in_array($metaData['mode'] ?? '', ['pvp', '5v5']);  // Inclure 5v5
+            $isPvPMatch = in_array($metaData['mode'] ?? '', ['pvp', '5v5']);
             if ($isPvPMatch && $metaData['status'] === 'active' && !isset($metaData[$oppPlayerKey]['is_bot'])) {
                 $oppLastPoll = $metaData[$oppPlayerKey]['last_poll'] ?? $metaData['created_at'];
                 if (($now - $oppLastPoll) > $AFK_TIMEOUT) {
@@ -423,21 +412,21 @@ try {
                 }
             }
             
-            // Sauvegarder les changements
+            // Save changes
             ftruncate($fp, 0);
             rewind($fp);
             fwrite($fp, json_encode($metaData, JSON_PRETTY_PRINT));
             flock($fp, LOCK_UN);
             fclose($fp);
             
-            // Charger état du combat
+            // Load combat state
             $stateFile = DATA_PATH . '/matches/' . $matchId . '.state';
             $multiCombat = MultiCombat::load($stateFile);
             
             if (!$multiCombat) {
-                // Initialiser le combat
+                // Initialise the combat
                 try {
-                    // Vérifier si c'est un match 5v5
+                    // Is this a 5v5 match?
                     if (($metaData['mode'] ?? '') === '5v5') {
                         $multiCombat = TeamCombat::create($metaData['player1'], $metaData['player2']);
                     } else {
@@ -455,19 +444,19 @@ try {
                 }
             }
             
-            // Construire la réponse
+            // Build the response
             try {
                 $response = $multiCombat->getStateForUser($sessionId, $metaData);
                 $response['status'] = 'active';
                 $response['turn'] = $metaData['turn'] ?? 1;
                 
-                // Gérer la fin de partie (combat ou forfait ou abandon)
+                // Handle game over (combat end, forfeit or surrender)
                 $isOver = $multiCombat->isOver() || $metaData['status'] === 'finished';
                 $response['isOver'] = $isOver;
                 
-                // Déterminer le gagnant
+                // Determine the winner
                 if ($isOver) {
-                    // Abandon ou AFK victory - winner stocké dans metaData
+                    // Surrender or AFK victory: winner is stored in metaData
                     if (isset($metaData['winner'])) {
                         $winnerKey = $metaData['winner'];
                         $iAmWinner = ($winnerKey === $myPlayerKey);
@@ -479,21 +468,21 @@ try {
                     }
                     // Combat victory - from MultiCombat
                     else if ($multiCombat->isOver()) {
-                        // Le winner est déjà dans response via getStateForUser
+                        // The winner is already in the response via getStateForUser
                     }
                 }
                 
-                // Déterminer qui doit jouer
+                // Whose turn is it?
                 $actions = $metaData['current_turn_actions'] ?? [];
                 
-                // Vérifier si on est contre un bot
+                // Are we playing a bot?
                 $oppPlayerData = $isP1 ? $metaData['player2'] : $metaData['player1'];
                 $isVsBot = ($metaData['mode'] ?? '') === 'bot' || !empty($oppPlayerData['is_bot']);
                 
                 $response['waiting_for_me'] = !isset($actions[$myRole]) && !$isOver;
                 $response['waiting_for_opponent'] = isset($actions[$myRole]) && !isset($actions[$oppRole]) && !$isVsBot && !$isOver;
                 
-                // Ajouter le préfixe d'asset pour les chemins d'images
+                // Prefix image paths with the asset base
                 $assetBase = '/nodeTest2/mood-checker/php_test/public/';
                 if (!empty($response['me']['img'])) {
                     $response['me']['img'] = $assetBase . $response['me']['img'];
@@ -501,8 +490,6 @@ try {
                 if (!empty($response['opponent']['img'])) {
                     $response['opponent']['img'] = $assetBase . $response['opponent']['img'];
                 }
-                
-                error_log("poll_status: sessionId=$sessionId, myRole=$myRole, isVsBot=" . ($isVsBot ? 'true' : 'false') . ", current_turn_actions=" . json_encode($actions) . ", waiting_for_me=" . ($response['waiting_for_me'] ? 'true' : 'false') . ", actions_count=" . count($response['actions']));
                 
                 echo json_encode($response);
             } catch (Exception $e) {
@@ -522,7 +509,7 @@ try {
                 throw new Exception("Match non trouvé");
             }
             
-            // LOCK EXCLUSIF
+            // EXCLUSIVE LOCK
             $fp = fopen($matchFile, 'r+');
             if (!flock($fp, LOCK_EX)) {
                 throw new Exception("Impossible de verrouiller le match");
@@ -535,7 +522,7 @@ try {
                 throw new Exception("Impossible de décoder le match JSON");
             }
             
-            // Déterminer le rôle - AVEC VALIDATION
+            // Determine the role - WITH VALIDATION
             $isP1 = ($metaData['player1']['session'] === $sessionId);
             $isP2 = ($metaData['player2']['session'] === $sessionId);
             
@@ -550,22 +537,22 @@ try {
             
             $metaData['current_turn_actions'][$myRole] = $move;
             
-            // Détection si l'adversaire est un bot
+            // Is the opponent a bot?
             $oppPlayerData = $isP1 ? $metaData['player2'] : $metaData['player1'];
             $isVsBot = ($metaData['mode'] ?? '') === 'bot' || !empty($oppPlayerData['is_bot']);
             
-            // Si c'est un match contre bot, générer action bot
+            // Against a bot, generate the bot's action
             if ($isVsBot) {
                 $metaData['current_turn_actions'][$oppRole] = generateBotMove($metaData, $oppRole);
             }
             
-            // Vérifier si les deux ont joué
+            // Have both players played?
             $p1Played = isset($metaData['current_turn_actions']['p1']);
             $p2Played = isset($metaData['current_turn_actions']['p2']);
             $bothPlayed = $p1Played && $p2Played;
             
             if ($bothPlayed) {
-                // Résoudre le tour
+                // Resolve the turn
                 $stateFile = DATA_PATH . '/matches/' . $matchId . '.state';
                 $multiCombat = MultiCombat::load($stateFile);
                 
@@ -578,7 +565,7 @@ try {
                 
                 $multiCombat->resolveMultiTurn($p1Move, $p2Move);
                 
-                // Pour le 5v5, vérifier les morts et marquer les switches obligatoires
+                // In 5v5, check for deaths and flag forced switches
                 if ($multiCombat instanceof TeamCombat) {
                     $multiCombat->checkAndMarkForcedSwitches();
                 }
@@ -587,7 +574,7 @@ try {
                     throw new Exception("Impossible de sauvegarder l'état du combat");
                 }
                 
-                // Avancer le tour
+                // Advance the turn
                 $metaData['turn'] = ($metaData['turn'] ?? 1) + 1;
                 $metaData['current_turn_actions'] = [];
                 $metaData['last_update'] = time();
@@ -595,22 +582,22 @@ try {
                 if ($multiCombat->isOver()) {
                     $metaData['status'] = 'finished';
                     
-                    // Enregistrer les stats pour PvP et 5v5 (pas pour les bots)
+                    // Record stats for PvP and 5v5 (not for bots)
                     $mode = $metaData['mode'] ?? '';
                     $isVsBotMatch = $mode === 'bot' || !empty($metaData['player2']['is_bot']);
                     
                     if (!$isVsBotMatch && ($mode === 'pvp' || $mode === '5v5')) {
-                        $winnerId = $multiCombat->getWinnerId(); // 'p1' ou 'p2'
+                        $winnerId = $multiCombat->getWinnerId(); // 'p1' or 'p2'
                         
-                        // Récupérer les infos utilisateur si disponibles
+                        // User info, if available
                         $p1UserId = $metaData['player1']['user_id'] ?? null;
                         $p2UserId = $metaData['player2']['user_id'] ?? null;
                         
                         $userModel = new User();
-                        $matchUuid = $matchId; // Utiliser le matchId comme UUID unique
+                        $matchUuid = $matchId; // The matchId doubles as the match UUID
                         
                         if ($mode === '5v5') {
-                            // Mode 5v5 : enregistrer tous les héros de chaque équipe
+                            // 5v5: record every hero of each team
                             $p1Heroes = array_column($metaData['player1']['heroes'] ?? [], 'id');
                             $p2Heroes = array_column($metaData['player2']['heroes'] ?? [], 'id');
                             $p1TeamName = $metaData['player1']['team_name'] ?? 'Équipe 1';
@@ -618,7 +605,7 @@ try {
                             $p1DisplayName = $metaData['player1']['display_name'] ?? 'Joueur 1';
                             $p2DisplayName = $metaData['player2']['display_name'] ?? 'Joueur 2';
                             
-                            // Enregistrer pour P1 (tous les héros de son équipe)
+                            // Record for P1 (all heroes of the team)
                             if ($p1UserId && !empty($p1Heroes)) {
                                 $userModel->recordTeamCombat(
                                     $p1UserId,
@@ -630,7 +617,7 @@ try {
                                 );
                             }
                             
-                            // Enregistrer pour P2 (tous les héros de son équipe)
+                            // Record for P2 (all heroes of the team)
                             if ($p2UserId && !empty($p2Heroes)) {
                                 $userModel->recordTeamCombat(
                                     $p2UserId,
@@ -642,7 +629,7 @@ try {
                                 );
                             }
                         } else {
-                            // Mode 1v1 : ancien comportement
+                            // 1v1: original behaviour
                             $p1HeroId = $metaData['player1']['hero']['id'] ?? null;
                             $p2HeroId = $metaData['player2']['hero']['id'] ?? null;
                             
@@ -670,7 +657,7 @@ try {
                 }
             }
             
-            // Sauvegarder
+            // Save
             ftruncate($fp, 0);
             rewind($fp);
             fwrite($fp, json_encode($metaData, JSON_PRETTY_PRINT));
@@ -694,7 +681,7 @@ try {
                 throw new Exception("Match non trouvé");
             }
             
-            // LOCK EXCLUSIF
+            // EXCLUSIVE LOCK
             $fp = fopen($matchFile, 'r+');
             if (!flock($fp, LOCK_EX)) {
                 throw new Exception("Impossible de verrouiller le match");
@@ -707,7 +694,7 @@ try {
                 throw new Exception("Impossible de décoder le match JSON");
             }
             
-            // Déterminer le rôle
+            // Determine the role
             $isP1 = ($metaData['player1']['session'] === $sessionId);
             $isP2 = ($metaData['player2']['session'] === $sessionId);
             
@@ -719,7 +706,7 @@ try {
             
             $playerNum = $isP1 ? 1 : 2;
             
-            // Charger le combat
+            // Load the combat
             $stateFile = DATA_PATH . '/matches/' . $matchId . '.state';
             $multiCombat = MultiCombat::load($stateFile);
             
@@ -727,18 +714,18 @@ try {
                 throw new Exception("Pas de combat d'équipe trouvé");
             }
             
-            // Effectuer le switch obligatoire
+            // Perform the forced switch
             $targetHeroIndex = (int)$targetHeroIndex;
             if (!$multiCombat->performForcedSwitch($playerNum, $targetHeroIndex)) {
                 throw new Exception("Switch obligatoire impossible (héros mort ou index invalide)");
             }
             
-            // Sauvegarder l'état
+            // Save the state
             if (!$multiCombat->save($stateFile)) {
                 throw new Exception("Impossible de sauvegarder l'état du combat");
             }
             
-            // Sauvegarder les métadonnées
+            // Save the metadata
             rewind($fp);
             ftruncate($fp, 0);
             rewind($fp);
@@ -762,15 +749,15 @@ try {
 // ===== HELPER FUNCTIONS =====
 
 /**
- * Génère une action aléatoire pour le bot
- * @param array $metaData Les données du match
- * @param string $botRole 'p1' ou 'p2' - le rôle du bot
+ * Generate a random action for the bot
+ * @param array $metaData Match data
+ * @param string $botRole 'p1' or 'p2' - the bot's role
  */
 function generateBotMove($metaData, $botRole = 'p2') {
     $botPlayerKey = $botRole === 'p1' ? 'player1' : 'player2';
     $botPlayer = $metaData[$botPlayerKey];
     
-    // Mode 5v5 - charger le combat pour obtenir les vraies actions du héros actif
+    // 5v5: load the combat to get the active hero's real actions
     if ($metaData['mode'] === '5v5') {
         $matchId = $metaData['id'] ?? null;
         $stateFile = DATA_PATH . '/matches/' . $matchId . '.state';
@@ -778,11 +765,11 @@ function generateBotMove($metaData, $botRole = 'p2') {
         if ($matchId && file_exists($stateFile)) {
             $combat = MultiCombat::load($stateFile);
             if ($combat && $combat instanceof TeamCombat) {
-                // Récupérer le héros actif du bot
+                // The bot's active hero
                 $botChar = $botRole === 'p1' ? $combat->getPlayer() : $combat->getEnemy();
                 $allActions = $botChar->getAllActions();
                 
-                // Filtrer les actions utilisables (avec PP)
+                // Keep usable actions (with PP left)
                 $usableActions = [];
                 foreach ($allActions as $key => $action) {
                     if ($botChar->canUseAction($key)) {
@@ -790,7 +777,7 @@ function generateBotMove($metaData, $botRole = 'p2') {
                     }
                 }
                 
-                // Parfois switch (20% de chance si plus d'un héros vivant)
+                // Sometimes switch (20% chance when more than one hero is alive)
                 if (rand(1, 100) <= 20) {
                     $team = $botRole === 'p1' ? $combat->getPlayer1Team() : $combat->getPlayer2Team();
                     $currentIdx = $botRole === 'p1' ? $combat->getCurrentPlayer1Index() : $combat->getCurrentPlayer2Index();
@@ -801,7 +788,7 @@ function generateBotMove($metaData, $botRole = 'p2') {
                     }
                 }
                 
-                // Choisir une action aléatoire parmi les utilisables
+                // Pick a random usable action
                 if (!empty($usableActions)) {
                     return $usableActions[array_rand($usableActions)];
                 }
@@ -810,11 +797,11 @@ function generateBotMove($metaData, $botRole = 'p2') {
             }
         }
         
-        // Fallback si on ne peut pas charger le combat
+        // Fallback when the combat cannot be loaded
         return 'attack';
     }
     
-    // Mode 1v1 classique - charger les vraies actions aussi
+    // Classic 1v1: load the real actions too
     $matchId = $metaData['id'] ?? null;
     $stateFile = DATA_PATH . '/matches/' . $matchId . '.state';
     
@@ -832,7 +819,7 @@ function generateBotMove($metaData, $botRole = 'p2') {
             }
             
             if (!empty($usableActions)) {
-                // IA simple: préférer heal si <30% HP
+                // Simple AI: prefer healing below 30% HP
                 $healthPct = $botChar->getPv() / $botChar->getBasePv();
                 if ($healthPct < 0.3 && in_array('heal', $usableActions)) {
                     return 'heal';

@@ -1,5 +1,5 @@
 <?php
-/** MOONCALL - Bénédiction Appel de la Lune */
+/** MOONCALL - "Appel de la Lune" blessing */
 
 require_once __DIR__ . '/../Blessing.php';
 

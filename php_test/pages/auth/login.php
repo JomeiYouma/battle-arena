@@ -1,14 +1,14 @@
 <?php
-/** LOGIN - Redirige vers le MVC */
+/** LOGIN - Legacy page, redirects to the MVC route */
 
-// Redirection permanente vers le MVC
+// Permanent redirect to the MVC app
 header('Location: /nodeTest2/mood-checker/php_test/app/login');
 exit;
 
 $error = '';
 $success = $_GET['registered'] ?? false;
 
-// Traitement du formulaire
+// Form handling
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Configuration du header
+// Header settings
 $pageTitle = 'Connexion - Horus Battle Arena';
 $extraCss = ['auth'];
 $showUserBadge = false;

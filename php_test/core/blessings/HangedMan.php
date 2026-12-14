@@ -1,5 +1,5 @@
 <?php
-/** HANGEDMAN - Bénédiction Corde du Pendu */
+/** HANGEDMAN - "Corde du Pendu" blessing */
 
 require_once __DIR__ . '/../Blessing.php';
 require_once __DIR__ . '/../effects/DestinyLinkEffect.php';
@@ -45,7 +45,7 @@ class HangedMan extends Blessing {
     }
 
     private function executeNoeud(Personnage $actor, Personnage $target): string {
-        // Créer l'effet de lien avec la cible
+        // Create the link effect with the target
         $effect = new DestinyLinkEffect(4, 0.35, $target);
         $actor->addStatusEffect($effect, $actor);
         

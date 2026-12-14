@@ -1,5 +1,5 @@
 <?php
-/** COMBAT - Système de combat tour par tour */
+/** COMBAT - Turn-based combat system */
 
 class Combat {
     protected Personnage $player;
@@ -7,13 +7,13 @@ class Combat {
     protected array $logs = [];
     protected int $turn = 1;
 
-    // Actions du tour pour animations séquentielles par phase
+    // Turn actions, used for phase-by-phase animations
     protected array $turnActions = [];
     
-    // États initiaux avant le tour (pour animations progressives)
+    // State snapshot before the turn (for progressive animations)
     protected array $initialStates = [];
     
-    // État du combat
+    // Combat state
     protected bool $isFinished = false;
     protected ?Personnage $winner = null;
 
@@ -21,7 +21,7 @@ class Combat {
         $this->player = $player;
         $this->enemy = $enemy;
         
-        // Établir la référence croisée pour les passifs qui réagissent aux actions adverses
+        // Cross-reference opponents so passives can react to enemy actions
         $player->setCurrentOpponent($enemy);
         $enemy->setCurrentOpponent($player);
         
@@ -38,14 +38,14 @@ class Combat {
     public function getInitialStates(): array { return $this->initialStates; }
 
     /**
-     * Capture les états des deux combattants
+     * Capture both fighters' states
      */
     protected function captureInitialStates(): void {
         $this->initialStates = $this->getStatesSnapshot();
     }
 
     /**
-     * Retourne un snapshot des états actuels
+     * Return a snapshot of the current states
      */
     protected function getStatesSnapshot(): array {
         return [
@@ -71,14 +71,14 @@ class Combat {
     }
 
     /**
-     * Détermine qui est le plus rapide
+     * Determine who is faster
      */
     public function playerIsFaster(): bool {
         return $this->player->getSpeed() >= $this->enemy->getSpeed();
     }
 
     /**
-     * Retourne [premier, second] selon la vitesse
+     * Return [first, second] by speed
      */
     protected function getOrderedFighters(): array {
         if ($this->playerIsFaster()) {
@@ -88,7 +88,7 @@ class Combat {
     }
 
     /**
-     * Vérifie si un personnage est mort et gère la fin de combat
+     * Check whether a character died and handle the end of combat
      */
     protected function checkDeath(Personnage $character): bool {
         if ($character->isDead()) {
@@ -96,7 +96,7 @@ class Combat {
             $this->isFinished = true;
             $this->winner = $isPlayer ? $this->enemy : $this->player;
             
-            // Ajouter action de mort pour animation
+            // Add a death action for the animation
             $this->turnActions[] = [
                 'phase' => 'death',
                 'actor' => $isPlayer ? 'player' : 'enemy',
@@ -118,7 +118,7 @@ class Combat {
     }
 
     /**
-     * Phase de dégâts des effets pour un personnage
+     * Effect damage phase for one character
      */
     protected function resolveDamageEffectsFor(Personnage $character): void {
         $isPlayer = ($character === $this->player);
@@ -139,7 +139,7 @@ class Combat {
     }
 
     /**
-     * Phase de stats des effets pour un personnage
+     * Effect stats phase for one character
      */
     protected function resolveStatEffectsFor(Personnage $character): void {
         $isPlayer = ($character === $this->player);
@@ -160,7 +160,7 @@ class Combat {
     }
 
     /**
-     * Décrémente les buffs d'un personnage
+     * Decrement a character's buffs
      */
     protected function processBuffsFor(Personnage $character): void {
         $logs = $character->decrementBuffDurations();
@@ -170,13 +170,13 @@ class Combat {
     }
 
     /**
-     * Exécute une action spécifique pour un personnage
+     * Execute a given action for a character
      */
     protected function performAction(Personnage $actor, Personnage $target, string $actionKey): void {
         $actorType = ($actor === $this->player) ? 'player' : 'enemy';
         $targetType = ($target === $this->player) ? 'player' : 'enemy';
 
-        // Vérification des blocages (Statuts comme Paralysie)
+        // Check for blocking statuses (e.g. Paralysis)
         $blockEffect = $actor->checkActionBlock();
         if ($blockEffect) {
             $this->logs[] = "🚫 " . $actor->getName() . " est bloqué par " . $blockEffect . " !";
@@ -193,7 +193,7 @@ class Combat {
 
         $actions = $actor->getAllActions();
         
-        // Vérifier que l'action existe pour cet acteur
+        // Make sure the action exists for this actor
         if (!isset($actions[$actionKey])) {
             $this->logs[] = "❌ Action invalide: " . $actionKey . " n'existe pas pour " . $actor->getName();
             return;
@@ -202,12 +202,12 @@ class Combat {
         $action = $actions[$actionKey];
         $actor->usePP($actionKey);
 
-        // Esquive de la cible ?
+        // Did the target dodge?
         if (($action['needsTarget'] ?? false) && $target->isEvading()) {
             $this->logs[] = "💨 " . $target->getName() . " esquive !";
             $target->setEvading(false);
             
-            // Action comptée comme lancée (succès de l'invocation, échec du résultat)
+            // Counts as cast (invocation succeeded, outcome failed)
             $actor->incrementSuccessfulActions();
 
             $this->turnActions[] = [
@@ -223,10 +223,10 @@ class Combat {
 
         $method = $action['method'];
         
-        // Vérifier si c'est une action blessing
+        // Is this a blessing action?
         $isBlessingAction = $this->isActionFromBlessing($actor, $actionKey);
         
-        // Exécuter l'action
+        // Execute the action
         if ($isBlessingAction) {
             $result = ($action['needsTarget'] ?? false) 
                 ? $actor->executeBlessingAction($actionKey, $target) 
@@ -237,26 +237,26 @@ class Combat {
                 : $actor->$method();
         }
         
-        // Emojis différents selon qui joue
+        // Different emoji depending on who acts
         $icon = ($actor === $this->player) ? "🎮" : "🤖";
-        if ($actorType === 'enemy' && isset($this->isMulti) && $this->isMulti) $icon = "🎮"; // En multi, les deux sont des joueurs
+        if ($actorType === 'enemy' && isset($this->isMulti) && $this->isMulti) $icon = "🎮"; // In multiplayer, both sides are players
 
-        // Ajouter l'emoji de l'action si disponible
+        // Append the action emoji if any
         $actionEmoji = $action['emoji'] ?? '';
         $this->logs[] = $icon . " " . $actor->getName() . " " . $actionEmoji . " : " . $result;
         
-        // Action réussie !
+        // Action succeeded
         $actor->incrementSuccessfulActions();
         
-        // === DÉCLENCHER LES HOOKS DE BLESSINGS ===
-        // onAttack si c'est une attaque
+        // === BLESSING HOOKS ===
+        // onAttack for attacks
         if ($actionKey === 'attack' || strpos($action['method'] ?? '', 'attack') !== false) {
             foreach ($actor->getBlessings() as $blessing) {
-                $blessing->onAttack($actor, $target, 0); // On passe 0 car on ne connaît pas les dégâts exacts ici
+                $blessing->onAttack($actor, $target, 0); // 0 because the exact damage is not known here
             }
         }
         
-        // onTurnEnd pour l'acteur
+        // onTurnEnd for the actor
         foreach ($actor->getBlessings() as $blessing) {
             $blessing->onTurnEnd($actor, $this);
         }
@@ -272,7 +272,7 @@ class Combat {
     }
 
     /**
-     * Ajoute les animations des blessings qui se sont déclenchés
+     * Add animations for blessings that triggered
      */
     protected function addBlessingAnimations(Personnage $character): void {
         $isPlayer = ($character === $this->player);
@@ -295,7 +295,7 @@ class Combat {
     }
 
     /**
-     * Vérifie si une action vient d'une bénédiction
+     * Check whether an action comes from a blessing
      */
     protected function isActionFromBlessing(Personnage $actor, string $actionKey): bool {
         foreach ($actor->getBlessings() as $blessing) {
@@ -315,17 +315,17 @@ class Combat {
     }
 
     /**
-     * Exécute l'action de l'ennemi (IA)
+     * Execute the enemy action (AI)
      */
     private function doEnemyAction(): void {
         if ($this->enemy->isDead()) return;
 
-        // IA : choisir une action
+        // AI: pick an action
         $actions = $this->enemy->getAllActions();
         $available = array_filter($actions, fn($k) => $this->enemy->canUseAction($k), ARRAY_FILTER_USE_KEY);
         if (empty($available)) $available = ['attack' => $actions['attack']];
 
-        // Priorité heal si PV bas
+        // Prefer healing when HP is low
         $healthPct = $this->enemy->getPv() / $this->enemy->getBasePv();
         $selectedKey = 'attack'; // Default
 
@@ -336,12 +336,12 @@ class Combat {
             $selectedKey = $keys[array_rand($keys)];
         }
         
-        // Exécution via la méthode partagée
+        // Run through the shared method
         $this->performAction($this->enemy, $this->player, $selectedKey);
     }
 
     /**
-     * MÉTHODE PRINCIPALE : Exécute un tour complet avec les 7 phases
+     * MAIN METHOD: run a full turn through all 7 phases
      */
     public function executePlayerAction(string $actionKey): void {
         $actions = $this->player->getAllActions();
@@ -355,16 +355,16 @@ class Combat {
             return;
         }
 
-        // Reset des actions du tour et capturer les états initiaux
+        // Reset turn actions and capture initial states
         $this->turnActions = [];
         $this->captureInitialStates();
         $this->logs[] = "--- Tour " . $this->turn . " ---";
 
-        // Déterminer l'ordre
+        // Determine turn order
         [$first, $second] = $this->getOrderedFighters();
         $playerIsFirst = ($first === $this->player);
 
-        // === HOOKS onTurnStart pour les blessings ===
+        // === onTurnStart blessing hooks ===
         foreach ($this->player->getBlessings() as $blessing) {
             $blessing->onTurnStart($this->player, $this);
         }
@@ -372,35 +372,35 @@ class Combat {
             $blessing->onTurnStart($this->enemy, $this);
         }
 
-        // ===== PHASE 2 : Dégâts Effets - Premier =====
+        // ===== PHASE 2 : Effect damage - first =====
         if ($this->turn > 1) {
             $this->resolveDamageEffectsFor($first);
             $this->addBlessingAnimations($first);
             if ($this->checkDeath($first)) return;
         }
 
-        // ===== PHASE 3 : Dégâts Effets - Second =====
+        // ===== PHASE 3 : Effect damage - second =====
         if ($this->turn > 1) {
             $this->resolveDamageEffectsFor($second);
             $this->addBlessingAnimations($second);
             if ($this->checkDeath($second)) return;
         }
 
-        // ===== PHASE 4 : Effets Stats - Premier =====
+        // ===== PHASE 4 : Effect stats - first =====
         if ($this->turn > 1) {
             $this->resolveStatEffectsFor($first);
             $this->addBlessingAnimations($first);
             $this->processBuffsFor($first);
         }
 
-        // ===== PHASE 5 : Effets Stats - Second =====
+        // ===== PHASE 5 : Effect stats - second =====
         if ($this->turn > 1) {
             $this->resolveStatEffectsFor($second);
             $this->addBlessingAnimations($second);
             $this->processBuffsFor($second);
         }
 
-        // ===== PHASE 6 : Action - Premier =====
+        // ===== PHASE 6 : Action - first =====
         if ($playerIsFirst) {
             $this->doPlayerAction($actionKey);
         } else {
@@ -411,7 +411,7 @@ class Combat {
         $this->addBlessingAnimations($target);
         if ($this->checkDeath($target)) return;
 
-        // ===== PHASE 7 : Action - Second =====
+        // ===== PHASE 7 : Action - second =====
         if ($playerIsFirst) {
             $this->doEnemyAction();
         } else {

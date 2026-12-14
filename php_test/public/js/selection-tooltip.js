@@ -1,6 +1,6 @@
 /**
- * SYSTÈME DE TOOLTIP PARTAGÉ
- * Utilisé pour afficher les descriptions des compétences et bénédictions
+ * SHARED TOOLTIP SYSTEM
+ * Shows skill and blessing descriptions
  */
 
 function initializeTooltipSystem() {
@@ -32,18 +32,18 @@ function initializeTooltipSystem() {
     
     function positionTooltip(e) {
         const padding = 8;
-        const offsetX = 8; // Distance à droite du curseur
-        const offsetY = 8; // Distance en dessous du curseur
+        const offsetX = 8; // Offset to the right of the cursor
+        const offsetY = 8; // Offset below the cursor
         
-        let x = e.clientX + offsetX; // À droite du curseur
-        let y = e.clientY + offsetY; // En dessous du curseur
+        let x = e.clientX + offsetX;
+        let y = e.clientY + offsetY;
         
-        // Si pas de place à droite, mettre à gauche
+        // Not enough room on the right: flip to the left
         if (x + tooltip.offsetWidth > window.innerWidth - padding) {
             x = e.clientX - tooltip.offsetWidth - offsetX;
         }
         
-        // Éviter le débordement en bas
+        // Keep it inside the bottom edge
         if (y + tooltip.offsetHeight > window.innerHeight - padding) {
             y = e.clientY - tooltip.offsetHeight - offsetY;
         }

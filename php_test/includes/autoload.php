@@ -1,5 +1,5 @@
 <?php
-/** AUTOLOADER - Chargement automatique des classes du projet */
+/** AUTOLOADER - Class autoloading and path constants */
 
 define('BASE_PATH', dirname(__DIR__));
 define('CORE_PATH', BASE_PATH . '/core');
@@ -38,7 +38,7 @@ function asset($path) {
 }
 
 function asset_url($path) {
-    // Si on est dans le contexte MVC (View chargée), utiliser View::asset()
+    // In the MVC context (View loaded), defer to View::asset()
     if (class_exists('View') && method_exists('View', 'asset')) {
         return View::asset($path);
     }

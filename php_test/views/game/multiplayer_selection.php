@@ -1,15 +1,14 @@
 <?php
-/** VUE: Multiplayer Selection - Sélection héros + Queue 1v1 */
+/** VIEW: Multiplayer selection - hero picker + 1v1 queue */
 ?>
 
 <div class="multi-container">
-    <!-- ÉCRAN 1: SÉLECTION DU HÉROS (avec composant partagé) -->
+    <!-- SCREEN 1: HERO SELECTION (shared component) -->
     <div id="selectionScreen">
         <?php
-        // Inclure le composant de sélection
         include COMPONENTS_PATH . '/selection-screen.php';
         
-        // Préparer la configuration
+        // Component settings
         $selectionConfig = [
             'mode' => 'multiplayer',
             'showPlayerNameInput' => true,
@@ -21,7 +20,7 @@
         ?>
     </div>
 
-    <!-- ÉCRAN 2: QUEUE D'ATTENTE -->
+    <!-- SCREEN 2: WAITING QUEUE -->
     <div class="queue-screen" id="queueScreen">
         <div class="queue-loader"></div>
         
@@ -57,7 +56,7 @@
 <div id="customTooltip" class="custom-tooltip"></div>
 <script src="<?php echo View::asset('js/selection-tooltip.js'); ?>"></script>
 <script>
-// Configuration API pour le mode MVC
+// API settings for the MVC app
 window.API_BASE_PATH = '<?php echo View::url("api"); ?>';
 window.APP_BASE_PATH = '<?php echo View::url(""); ?>';
 </script>

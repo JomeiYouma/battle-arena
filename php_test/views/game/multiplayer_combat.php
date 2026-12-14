@@ -1,7 +1,7 @@
 <?php
-/** VUE: Multiplayer Combat - Interface de combat multijoueur temps réel */
+/** VIEW: Multiplayer combat - real-time combat interface */
 
-// Variables disponibles depuis le contrôleur :
+// Variables provided by the controller:
 // $matchId, $matchData, $gameState, $isP1, $is5v5, $myTeamName, $oppTeamName
 
 $teamSidebars = ['p1' => [], 'p2' => []];
@@ -10,7 +10,7 @@ if ($is5v5) {
     $teamSidebars['p2'] = $matchData['player2']['heroes'] ?? [];
 }
 
-// Test UI uniquement si paramètre explicite ou match_id commence par "test_"
+// Test UI only with an explicit parameter or a match_id starting with "test_"
 $isTestUI = isset($_GET['test']) || (strpos($matchId, 'test_') === 0);
 ?>
 
@@ -18,7 +18,7 @@ $isTestUI = isset($_GET['test']) || (strpos($matchId, 'test_') === 0);
 
 <div class="game-container <?php echo $is5v5 ? 'mode-5v5' : ''; ?>">
     <?php if ($is5v5): ?>
-    <!-- TEAM 1 SIDEBAR (caché sur petit écran) -->
+    <!-- TEAM 1 SIDEBAR (hidden on small screens) -->
     <aside class="team-sidebar team-1" id="teamSidebar1">
         <div class="sidebar-header">
             <h3 id="myTeamName"><?php echo htmlspecialchars($myTeamName); ?></h3>
@@ -27,7 +27,7 @@ $isTestUI = isset($_GET['test']) || (strpos($matchId, 'test_') === 0);
         <div class="team-heroes-list" id="team1HeroesList"></div>
     </aside>
     
-    <!-- DRAWER BUTTONS pour mobile -->
+    <!-- DRAWER BUTTONS for mobile -->
     <button class="drawer-toggle team-1-toggle" id="drawerToggle1" onclick="toggleTeamDrawer(1)" title="Équipe 1">►</button>
     <?php endif; ?>
     
@@ -57,7 +57,7 @@ $isTestUI = isset($_GET['test']) || (strpos($matchId, 'test_') === 0);
             </div>
         </div>
         
-        <!-- ZONE DE COMBAT -->
+        <!-- COMBAT AREA -->
         <div class="fighters-area">
             <div class="fighter hero" id="myFighter">
                 <img src="<?php echo $gameState['me']['img']; ?>" alt="Hero">
@@ -87,7 +87,7 @@ $isTestUI = isset($_GET['test']) || (strpos($matchId, 'test_') === 0);
                 <!-- LEFT: Action list + Switch -->
                 <div class="action-container-5v5" id="actionContainer">
                     <?php if ($is5v5): ?>
-                    <!-- BOUTON DE SWITCH EN PREMIER pour 5v5 -->
+                    <!-- SWITCH BUTTON FIRST in 5v5 -->
                     <button type="button" class="action-btn switch-btn" id="switchBtn" onclick="showSwitchMenu()" data-tooltip="Changer de héros actif">
                         <span class="action-emoji-icon">🔄</span>
                         <span class="action-label">SWITCH</span>
@@ -95,11 +95,11 @@ $isTestUI = isset($_GET['test']) || (strpos($matchId, 'test_') === 0);
                     <?php endif; ?>
                     
                     <div id="actionButtons" class="action-list">
-                        <!-- Actions générées dynamiquement par JS -->
+                        <!-- Actions rendered by JS -->
                     </div>
                 </div>
                 
-                <!-- RIGHT: Timer + Abandonner -->
+                <!-- RIGHT: timer + surrender -->
                 <div id="infoPanel" class="info-panel">
                     <div id="actionTimer" class="action-timer-circle">
                         <!-- SVG Ring -->
@@ -129,7 +129,7 @@ $isTestUI = isset($_GET['test']) || (strpos($matchId, 'test_') === 0);
     </div>
     
     <?php if ($is5v5): ?>
-    <!-- TEAM 2 SIDEBAR (caché sur petit écran) -->
+    <!-- TEAM 2 SIDEBAR (hidden on small screens) -->
     <aside class="team-sidebar team-2" id="teamSidebar2">
         <div class="sidebar-header">
             <h3 id="oppTeamName"><?php echo htmlspecialchars($oppTeamName); ?></h3>
@@ -138,10 +138,10 @@ $isTestUI = isset($_GET['test']) || (strpos($matchId, 'test_') === 0);
         <div class="team-heroes-list" id="team2HeroesList"></div>
     </aside>
     
-    <!-- DRAWER BUTTON pour mobile (droite) -->
+    <!-- DRAWER BUTTON for mobile (right) -->
     <button class="drawer-toggle team-2-toggle" id="drawerToggle2" onclick="toggleTeamDrawer(2)" title="Équipe 2">◄</button>
     
-    <!-- MODAL DE SWITCH -->
+    <!-- SWITCH MODAL -->
     <div id="switchModal" class="switch-modal" style="display:none;">
         <div class="switch-modal-content">
             <div class="switch-modal-header">
@@ -150,7 +150,7 @@ $isTestUI = isset($_GET['test']) || (strpos($matchId, 'test_') === 0);
             </div>
             <p class="switch-modal-subtitle">Sélectionnez un héros pour remplacer votre combattant actuel</p>
             <div id="switchHeroesGrid" class="switch-heroes-grid">
-                <!-- Héros disponibles générés par JS -->
+                <!-- Available heroes rendered by JS -->
             </div>
             <button class="switch-modal-cancel" onclick="closeSwitchModal(true)">Annuler</button>
         </div>
@@ -165,7 +165,7 @@ $isTestUI = isset($_GET['test']) || (strpos($matchId, 'test_') === 0);
 <script src="<?php echo View::asset('js/selection-tooltip.js'); ?>"></script>
 <script src="<?php echo View::asset('js/multiplayer-combat.js'); ?>"></script>
 <script>
-// Initialiser le combat avec les données PHP
+// Initialise the combat with PHP data
 initMultiplayerCombat({
     matchId: '<?php echo addslashes($matchId); ?>',
     initialState: <?php echo json_encode($gameState); ?>,

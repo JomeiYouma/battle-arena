@@ -1,5 +1,5 @@
 <?php
-/** STRENGTHFAVOR - Bénédiction Faveur de Force */
+/** STRENGTHFAVOR - "Faveur de Force" blessing */
 
 require_once __DIR__ . '/../Blessing.php';
 require_once __DIR__ . '/../effects/ImmunityEffect.php';

@@ -1,9 +1,9 @@
 <?php
-/** ADMIN_EXECUTE_SQL - Initialisation BD équipes */
+/** ADMIN_EXECUTE_SQL - Creates the team tables */
 
 require_once __DIR__ . '/../../includes/autoload.php';
 
-// Connexion BD
+// Database connection
 try {
     $pdo = new PDO('mysql:host=localhost;dbname=horus_arena;charset=utf8mb4', 'root', '');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -11,7 +11,7 @@ try {
     die("Connexion BD échouée: " . $e->getMessage());
 }
 
-// Lire et exécuter le fichier SQL
+// Read and run the SQL file
 $sqlFile = DATA_PATH . '/schema_teams.sql';
 if (!file_exists($sqlFile)) {
     die("Fichier SQL non trouvé: $sqlFile");
@@ -19,7 +19,7 @@ if (!file_exists($sqlFile)) {
 
 $sqlContent = file_get_contents($sqlFile);
 
-// Supprimer les commentaires et découper par ;
+// Strip comments and split on ;
 $statements = array_filter(
     array_map('trim', explode(';', $sqlContent)),
     fn($s) => !empty($s) && !str_starts_with(trim($s), '--')
@@ -39,7 +39,7 @@ foreach ($statements as $statement) {
 
 echo "</ul>";
 
-// Vérifier les tables créées
+// Check the created tables
 echo "<h2>Vérification des Tables</h2>";
 try {
     $tables = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
@@ -48,7 +48,7 @@ try {
         echo "- <strong>" . htmlspecialchars($table) . "</strong><br>";
     }
     
-    // Détails de chaque nouvelle table
+    // Details of each new table
     foreach (['teams', 'team_members', 'team_combat_state'] as $table) {
         if (in_array($table, $tables)) {
             echo "<br><strong>Colonnes de $table:</strong><br>";
@@ -59,7 +59,7 @@ try {
         }
     }
 
-    // Vérifier les colonnes ajoutées à match_queue
+    // Check the columns added to match_queue
     echo "<br><strong>Colonnes de match_queue (check game_mode et team_id):</strong><br>";
     $cols = $pdo->query("DESCRIBE match_queue")->fetchAll(PDO::FETCH_ASSOC);
     foreach ($cols as $col) {

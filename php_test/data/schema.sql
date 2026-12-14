@@ -7,7 +7,7 @@
 CREATE DATABASE IF NOT EXISTS horus_arena CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE horus_arena;
 
--- Table des héros
+-- Heroes
 CREATE TABLE IF NOT EXISTS `heroes` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `hero_id` VARCHAR(50) NOT NULL UNIQUE COMMENT 'Identifiant unique (ex: brutor)',
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS `heroes` (
   INDEX `idx_active` (`is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Table des utilisateurs
+-- Users
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) UNIQUE NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Table de la file d'attente multijoueur
+-- Multiplayer queue
 CREATE TABLE IF NOT EXISTS match_queue (
     id INT AUTO_INCREMENT PRIMARY KEY,
     session_id VARCHAR(100) NOT NULL UNIQUE,
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS match_queue (
     INDEX idx_joined (joined_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Table des statistiques de combat
+-- Combat statistics
 CREATE TABLE IF NOT EXISTS combat_stats (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -64,6 +64,6 @@ CREATE TABLE IF NOT EXISTS combat_stats (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Index pour optimiser les requêtes de stats
+-- Indexes for stats queries
 CREATE INDEX idx_user_stats ON combat_stats(user_id, hero_id);
 CREATE INDEX idx_user_date ON combat_stats(user_id, played_at);

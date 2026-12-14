@@ -1,15 +1,15 @@
 <?php
 /**
- * DEBUGCONTROLLER - Outils de debug (local seulement)
+ * DEBUGCONTROLLER - Debug tools (local only)
  */
 
 class DebugController extends Controller {
     
     /**
-     * Page debug principale
+     * Main debug page
      */
     public function index(): void {
-        // Redirection temporaire vers l'ancienne page
+        // Temporary redirect to the legacy page
         header('Location: /nodeTest2/mood-checker/php_test/pages/debug/debug.php');
         exit;
     }

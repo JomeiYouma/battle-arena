@@ -1,5 +1,5 @@
 <?php
-/** DEBUG_JSON - Test encodage JSON */
+/** DEBUG_JSON - JSON encoding check */
 
 require_once __DIR__ . '/../../includes/autoload.php';
 

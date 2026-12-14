@@ -1,5 +1,5 @@
 <?php
-/** AQUATIQUE - Esquive et soins aquatiques */
+/** AQUATIQUE - Dodging and water healing */
 
 class Aquatique extends Personnage {
     

@@ -1,5 +1,5 @@
 <?php
-/** USER - Gestion des utilisateurs et statistiques */
+/** USER - Users and statistics */
 
 class User {
     private PDO $db;
@@ -20,14 +20,14 @@ class User {
             return ['success' => false, 'error' => 'Le mot de passe doit faire au moins 6 caractères'];
         }
         
-        // Vérifier si username ou email existe déjà
+        // Check whether the username or email is already taken
         $stmt = $this->db->prepare('SELECT id FROM users WHERE username = ? OR email = ?');
         $stmt->execute([$username, $email]);
         if ($stmt->fetch()) {
             return ['success' => false, 'error' => 'Ce pseudo ou email est déjà utilisé'];
         }
         
-        // Créer l'utilisateur
+        // Create the user
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $stmt = $this->db->prepare('INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)');
         
@@ -40,7 +40,7 @@ class User {
     }
     
     /**
-     * Connexion d'un utilisateur
+     * Log a user in
      */
     public function login(string $email, string $password): array {
         $stmt = $this->db->prepare('SELECT id, username, password_hash, is_admin FROM users WHERE email = ?');
@@ -51,7 +51,7 @@ class User {
             return ['success' => false, 'error' => 'Email ou mot de passe incorrect'];
         }
         
-        // Stocker en session
+        // Store in the session
         $_SESSION['user_id'] = $user->id;
         $_SESSION['username'] = $user->username;
         $_SESSION['is_admin'] = (int)$user->is_admin;
@@ -60,7 +60,7 @@ class User {
     }
     
     /**
-     * Déconnexion
+     * Log out
      */
     public static function logout(): void {
         unset($_SESSION['user_id']);
@@ -69,35 +69,35 @@ class User {
     }
     
     /**
-     * Vérifier si connecté
+     * Is a user logged in?
      */
     public static function isLoggedIn(): bool {
         return isset($_SESSION['user_id']);
     }
     
     /**
-     * Récupérer l'ID de l'utilisateur connecté
+     * ID of the logged-in user
      */
     public static function getCurrentUserId(): ?int {
         return $_SESSION['user_id'] ?? null;
     }
     
     /**
-     * Récupérer le pseudo de l'utilisateur connecté
+     * Username of the logged-in user
      */
     public static function getCurrentUsername(): ?string {
         return $_SESSION['username'] ?? null;
     }
     
     /**
-     * Vérifier si l'utilisateur connecté est admin
+     * Is the logged-in user an admin?
      */
     public static function isAdmin(): bool {
         return isset($_SESSION['is_admin']) && $_SESSION['is_admin'] == 1;
     }
     
     /**
-     * Enregistrer un combat
+     * Record a fight
      */
     public function recordCombat(int $userId, string $heroId, bool $victory, ?string $opponentHeroId = null, string $mode = 'single'): bool {
         $stmt = $this->db->prepare(
@@ -107,16 +107,16 @@ class User {
     }
     
     /**
-     * Enregistrer un combat 5v5 avec tous les héros de l'équipe
-     * @param int $userId ID de l'utilisateur
-     * @param array $heroIds Liste des hero_id de l'équipe (sans doublons)
-     * @param bool $victory Victoire ou défaite
-     * @param string $teamName Nom de l'équipe utilisée
-     * @param string $opponentName Nom de l'adversaire
-     * @param string $matchUuid UUID unique du match pour grouper les stats
+     * Record a 5v5 fight for every hero of the team
+     * @param int $userId User ID
+     * @param array $heroIds Team hero_ids (deduplicated)
+     * @param bool $victory Win or loss
+     * @param string $teamName Name of the team used
+     * @param string $opponentName Opponent name
+     * @param string $matchUuid Match UUID used to group stats
      */
     public function recordTeamCombat(int $userId, array $heroIds, bool $victory, string $teamName, string $opponentName, string $matchUuid): bool {
-        // Supprimer les doublons de héros
+        // Drop duplicate heroes
         $uniqueHeroIds = array_unique($heroIds);
         
         $stmt = $this->db->prepare(
@@ -135,7 +135,7 @@ class User {
     }
     
     /**
-     * Récupérer les statistiques globales
+     * Global statistics
      */
     public function getGlobalStats(int $userId, ?string $gameMode = null): array {
         $sql = '
@@ -169,7 +169,7 @@ class User {
     }
     
     /**
-     * Récupérer les statistiques globales 1v1 (exclut le 5v5)
+     * Global 1v1 statistics (excludes 5v5)
      */
     public function get1v1GlobalStats(int $userId): array {
         $stmt = $this->db->prepare('
@@ -195,7 +195,7 @@ class User {
     }
     
     /**
-     * Récupérer les statistiques détaillées par mode de jeu
+     * Detailed statistics per game mode
      */
     public function getStatsByMode(int $userId): array {
         $stmt = $this->db->prepare('
@@ -227,7 +227,7 @@ class User {
     }
     
     /**
-     * Récupérer les personnages les plus joués
+     * Most played characters
      */
     public function getMostPlayedHeroes(int $userId, int $limit = 3, ?string $gameMode = null, bool $exclude5v5 = false): array {
         $sql = '
@@ -258,7 +258,7 @@ class User {
     }
     
     /**
-     * Récupérer les statistiques par héros
+     * Per-hero statistics
      */
     public function getHeroStats(int $userId, ?string $gameMode = null, bool $exclude5v5 = false): array {
         $sql = '
@@ -289,7 +289,7 @@ class User {
     }
     
     /**
-     * Récupérer l'historique des derniers combats
+     * Recent fight history
      */
     public function getRecentCombats(int $userId, int $limit = 10, ?string $gameMode = null, bool $exclude5v5 = false): array {
         $sql = '
@@ -322,22 +322,22 @@ class User {
     }
     
     /**
-     * Récupérer les statistiques 5v5 détaillées
+     * Detailed 5v5 statistics
      */
     public function get5v5Stats(int $userId): array {
-        // Stats globales 5v5 (comptées par match unique, pas par héros)
+        // Global 5v5 stats (counted per match, not per hero)
         $globalStats = $this->get5v5GlobalStats($userId);
         
-        // Héros les plus joués en 5v5
+        // Most played heroes in 5v5
         $mostPlayed = $this->getMostPlayedHeroes($userId, 5, '5v5');
         
-        // Stats par héros en 5v5
+        // Per-hero 5v5 stats
         $heroStats = $this->getHeroStats($userId, '5v5');
         
-        // Historique récent 5v5 (groupé par match)
+        // Recent 5v5 history (grouped by match)
         $recentCombats = $this->getRecent5v5Matches($userId, 10);
         
-        // Streak actuelle (victoires/défaites consécutives)
+        // Current streak (consecutive wins/losses)
         $streak = $this->get5v5Streak($userId);
         
         return [
@@ -350,10 +350,10 @@ class User {
     }
     
     /**
-     * Stats globales 5v5 (comptées par match unique, pas par héros)
+     * Global 5v5 stats (counted per match, not per hero)
      */
     public function get5v5GlobalStats(int $userId): array {
-        // Compter les matchs uniques via match_uuid
+        // Count unique matches via match_uuid
         $stmt = $this->db->prepare('
             SELECT 
                 COUNT(DISTINCT match_uuid) as total,
@@ -364,7 +364,7 @@ class User {
         $stmt->execute([$userId, '5v5']);
         $rawStats = $stmt->fetch();
         
-        // Pour les anciens enregistrements sans match_uuid, compter normalement
+        // Older rows without match_uuid are counted one by one
         $stmtOld = $this->db->prepare('
             SELECT 
                 COUNT(*) as total,
@@ -375,7 +375,7 @@ class User {
         $stmtOld->execute([$userId, '5v5']);
         $oldStats = $stmtOld->fetch();
         
-        // Pour les nouveaux avec match_uuid, compter par match unique
+        // Newer rows with match_uuid are counted per match
         $stmtNew = $this->db->prepare('
             SELECT 
                 COUNT(DISTINCT match_uuid) as total,
@@ -398,7 +398,7 @@ class User {
     }
     
     /**
-     * Historique récent 5v5 (groupé par match avec team_name et opponent_name)
+     * Recent 5v5 history (grouped by match, with team_name and opponent_name)
      */
     public function getRecent5v5Matches(int $userId, int $limit = 10): array {
         $stmt = $this->db->prepare('
@@ -420,7 +420,7 @@ class User {
     }
     
     /**
-     * Série actuelle 5v5 (par match unique)
+     * Current 5v5 streak (per match)
      */
     public function get5v5Streak(int $userId): array {
         $stmt = $this->db->prepare('
@@ -456,7 +456,7 @@ class User {
     }
     
     /**
-     * Calculer la série actuelle (victoires/défaites consécutives)
+     * Compute the current streak (consecutive wins/losses)
      */
     public function getCurrentStreak(int $userId, ?string $gameMode = null): array {
         $sql = '
@@ -498,7 +498,7 @@ class User {
     }
     
     /**
-     * Récupérer le meilleur héros par winrate (minimum X parties)
+     * Best hero by win rate (minimum number of games)
      */
     public function getBestHeroByWinrate(int $userId, ?string $gameMode = null, int $minGames = 3): ?array {
         $sql = '

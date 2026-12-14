@@ -1,15 +1,15 @@
 <?php
 /**
- * HOMECONTROLLER - Page d'accueil et menu principal
+ * HOMECONTROLLER - Home page and main menu
  */
 
 class HomeController extends Controller {
     
     /**
-     * Page d'accueil
+     * Home page
      */
     public function index(): void {
-        // Traitement POST pour choix de mode
+        // Handle the mode choice (POST)
         if ($this->isPost()) {
             $mode = $this->post('mode');
             
@@ -20,13 +20,13 @@ class HomeController extends Controller {
             }
         }
         
-        // Traitement déconnexion/nouveau jeu
+        // Handle logout / new game
         if ($this->post('logout') || $this->post('new_game')) {
-            // Préserver les données de connexion
+            // Keep login data
             $userId = $_SESSION['user_id'] ?? null;
             $username = $_SESSION['username'] ?? null;
             
-            // Nettoyer les données de combat
+            // Clear combat data
             unset($_SESSION['combat']);
             unset($_SESSION['hero_img']);
             unset($_SESSION['enemy_img']);
@@ -34,7 +34,7 @@ class HomeController extends Controller {
             unset($_SESSION['enemy_id']);
             unset($_SESSION['combat_recorded']);
             
-            // Restaurer les données de connexion
+            // Restore login data
             if ($userId !== null) {
                 $_SESSION['user_id'] = $userId;
                 $_SESSION['username'] = $username;
@@ -48,7 +48,7 @@ class HomeController extends Controller {
                            || strpos($_SERVER['HTTP_HOST'], '127.0.0.1') !== false)
         ];
         
-        // Utiliser le layout 'home' sans footer
+        // Use the 'home' layout (no footer)
         $this->view->render('home/index', $data, 'home');
     }
 }

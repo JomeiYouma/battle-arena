@@ -1,7 +1,7 @@
 <?php
-/** INDEX - Redirige vers le MVC */
+/** INDEX - Redirects to the MVC app */
 
-// Redirection permanente vers le Front Controller MVC
+// Permanent redirect to the MVC front controller
 header('Location: /nodeTest2/mood-checker/php_test/app/');
 exit;
 

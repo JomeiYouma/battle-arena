@@ -1,5 +1,5 @@
 <?php
-/** TEAM-MANAGER - Composant de gestion des équipes */
+/** TEAM-MANAGER - Team management component */
 $componentBasePath = getBasePath();
 ?>
 
@@ -9,7 +9,7 @@ $componentBasePath = getBasePath();
         <button class="btn-primary btn-create-team" onclick="toggleCreateForm()">+ Créer une Équipe</button>
     </div>
 
-    <!-- Formulaire de création d'équipe (caché par défaut) -->
+    <!-- Team creation form (hidden by default) -->
     <div id="createTeamForm" class="create-team-form" style="display: none;">
         <form method="POST" class="form-create">
             <input type="hidden" name="action" value="create_team">
@@ -33,7 +33,7 @@ $componentBasePath = getBasePath();
         </form>
     </div>
 
-    <!-- Liste des équipes -->
+    <!-- Team list -->
     <div class="teams-list">
         <?php if (empty($userTeams)): ?>
             <div class="empty-state">
@@ -59,10 +59,10 @@ $componentBasePath = getBasePath();
                     <p class="team-description"><?php echo htmlspecialchars($team['description']); ?></p>
                 <?php endif; ?>
                 
-                <!-- Slots de héros -->
+                <!-- Hero slots -->
                 <div class="team-heroes">
                     <?php 
-                    // Mapping des bénédictions vers leurs images
+                    // Blessing to image mapping
                     $blessingImages = [
                         'WheelOfFortune' => 'wheel.png',
                         'LoversCharm' => 'lovers.png',
@@ -130,20 +130,20 @@ $componentBasePath = getBasePath();
     </div>
 </div>
 
-<!-- Modal de sélection de héros -->
+<!-- Hero selection modal -->
 <div id="heroSelectorModal" class="modal" style="display: none;">
     <div class="modal-content">
         <button class="modal-close" onclick="closeHeroSelector()">✕</button>
         <h3 id="modalTitle">Sélectionner un héros</h3>
         
         <div id="heroSelectorContent">
-            <!-- Rempli par PHP -->
+            <!-- Filled by PHP -->
         </div>
     </div>
 </div>
 
 <style>
-/* Réutiliser les styles existants et les adapter */
+/* Adapted from the existing selection styles */
 
 .teams-manager {
     padding: 20px;
@@ -506,7 +506,7 @@ $componentBasePath = getBasePath();
 let currentTeamId = null;
 let currentSlot = null;
 
-// Liste des héros et bénédictions (à charger depuis PHP)
+// Heroes and blessings, injected by PHP
 const heroesData = <?php 
     require_once __DIR__ . '/selection-utils.php';
     $heroes = getHeroesList();
@@ -526,7 +526,7 @@ function openHeroSelector(teamId, slot) {
     document.getElementById('heroSelectorModal').style.display = 'flex';
     document.getElementById('modalTitle').textContent = `Sélectionner un héros pour le slot ${slot}`;
     
-    // Charger le composant via AJAX
+    // Load the component over AJAX
     loadHeroSelectorComponent(teamId, slot);
 }
 
@@ -543,7 +543,7 @@ function loadHeroSelectorComponent(teamId, slot) {
     xhr.onload = function() {
         if (xhr.status === 200) {
             document.getElementById('heroSelectorContent').innerHTML = xhr.responseText;
-            // Attacher l'écouteur au formulaire une fois chargé
+            // Bind the form listener once loaded
             const form = document.querySelector('#heroSelectorContent form');
             if (form) {
                 form.addEventListener('submit', submitHeroSelection);
@@ -567,7 +567,7 @@ function submitHeroSelection(e) {
         return;
     }
     
-    // Créer et soumettre un formulaire POST
+    // Build and submit a POST form
     const postForm = document.createElement('form');
     postForm.method = 'POST';
     postForm.innerHTML = `
@@ -584,7 +584,7 @@ function submitHeroSelection(e) {
 
 function removeFromTeam(teamId, slot) {
     if (confirm('Retirer ce héros de l\'équipe?')) {
-        // Créer et soumettre un formulaire caché
+        // Build and submit a hidden form
         const form = document.createElement('form');
         form.method = 'POST';
         form.innerHTML = '<input type="hidden" name="action" value="remove_hero_from_team">' +

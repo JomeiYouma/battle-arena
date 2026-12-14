@@ -1,5 +1,5 @@
 /* ===== MULTIPLAYER COMBAT 5v5 STYLES ===== */
-/* Interface de combat multijoueur avec équipes de 5 héros */
+/* Multiplayer combat UI with 5-hero teams */
 
 /* ===== 5v5 TEAM SIDEBARS ===== */
 .game-container.mode-5v5 {
@@ -216,7 +216,7 @@
     }
 }
 
-/* GRAND ÉCRAN */
+/* LARGE SCREENS */
 @media (min-width: 1400px) {
     .drawer-toggle {
         display: none !important;
@@ -262,9 +262,9 @@
     cursor: not-allowed;
 }
 
-/* ===== AMÉLIORATION BOUTONS D'ACTION 5v5 ===== */
+/* ===== 5v5 ACTION BUTTONS ===== */
 
-/* Override controls-row pour 5v5 - plus d'espace pour les actions */
+/* controls-row override for 5v5: more room for actions */
 .mode-5v5 .controls-row {
     height: auto;
     min-height: 200px;
@@ -273,7 +273,7 @@
     align-items: flex-start;
 }
 
-/* Panneau info à droite (timer + abandonner) */
+/* Right-hand info panel (timer + surrender) */
 .mode-5v5 .info-panel {
     flex: 0 0 auto;
     min-width: 120px;
@@ -285,7 +285,7 @@
     padding: 10px;
 }
 
-/* Form abandonner inline dans le panneau droit */
+/* Inline surrender form in the right panel */
 .abandon-form-inline {
     margin: 0;
 }
@@ -295,7 +295,7 @@
     padding: 8px 16px;
 }
 
-/* Container pour les actions 5v5 */
+/* 5v5 action container */
 .action-container-5v5 {
     display: flex;
     flex-direction: column;
@@ -325,7 +325,7 @@
     border-radius: 3px;
 }
 
-/* Switch button en haut */
+/* Switch button on top */
 .mode-5v5 .switch-btn {
     width: 100%;
     max-width: 300px;
@@ -358,7 +358,7 @@
 }
 
 .mode-5v5 .action-list .action-btn {
-    /* Largeur complète, layout horizontal dans le bouton */
+    /* Full width, horizontal layout inside the button */
     width: 100%;
     min-height: 55px;
     padding: 10px 15px;
@@ -369,13 +369,12 @@
     justify-content: flex-start;
     gap: 12px;
     
-    /* Style */
     background: linear-gradient(180deg, rgba(40, 40, 40, 0.95) 0%, rgba(25, 25, 25, 0.98) 100%);
     border: 2px solid #555;
     border-radius: 8px;
     color: var(--text-light);
     
-    /* Transition sans changement de taille */
+    /* Transition without size change */
     transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     box-sizing: border-box;
 }
@@ -384,7 +383,7 @@
     border-color: var(--gold-accent);
     box-shadow: 0 0 15px rgba(184, 134, 11, 0.4);
     background: linear-gradient(180deg, rgba(50, 45, 30, 0.95) 0%, rgba(35, 30, 20, 0.98) 100%);
-    /* PAS de transform pour éviter le décalage */
+    /* NO transform, it would shift the layout */
 }
 
 .mode-5v5 .action-list .action-btn .action-emoji-icon {
@@ -413,7 +412,7 @@
     opacity: 0.9;
 }
 
-/* Couleurs spécifiques par type d'action */
+/* Colours per action type */
 .mode-5v5 .action-list .action-btn.attack {
     border-color: #c44;
 }
@@ -462,7 +461,7 @@
     transform: scale(1.02);
 }
 
-/* Désactiver les autres actions en mode switch */
+/* Disable other actions in switch mode */
 .game-container.switch-mode .action-btn {
     opacity: 0.4;
     pointer-events: none;

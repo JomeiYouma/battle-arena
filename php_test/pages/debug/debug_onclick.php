@@ -1,5 +1,5 @@
 <?php
-/** DEBUG_ONCLICK - Test onclick JSON */
+/** DEBUG_ONCLICK - onclick JSON check */
 
 require_once __DIR__ . "/../../includes/autoload.php";
 
@@ -13,7 +13,7 @@ foreach ($userTeams as $team) {
     $stmtMembers->execute([$team->id]);
     $members = $stmtMembers->fetchAll();
     
-    // Nouvelle méthode
+    // New method
     $teamNameJson = json_encode($team->team_name);
     $membersJson = json_encode($members);
     
@@ -22,6 +22,6 @@ foreach ($userTeams as $team) {
     echo "onclick (first 300 chars):\n";
     echo substr($onclick, 0, 300) . "...\n\n";
     
-    // V�rifier que c''est du HTML valide
+    // Check that the output is valid HTML
     echo "Quotes check - contains unescaped double quotes in data: " . (strpos($onclick, "\"Trudor\"") !== false ? "YES (BAD)" : "NO (GOOD)") . "\n";
 }

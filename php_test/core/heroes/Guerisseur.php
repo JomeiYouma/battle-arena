@@ -1,5 +1,5 @@
 <?php
-/** GUERISSEUR - Support et dégâts sacrés */
+/** GUERISSEUR - Support and holy damage */
 
 class Guerisseur extends Personnage {
     
@@ -69,7 +69,7 @@ class Guerisseur extends Personnage {
     }
 
     public function bless(): string {
-        // Vérifier s'il y a déjà un DefenseBoostEffect actif
+        // Is a DefenseBoostEffect already active?
         $hasBlessing = false;
         foreach ($this->statusEffects as $effect) {
             if ($effect instanceof DefenseBoostEffect) {
@@ -97,7 +97,7 @@ class Guerisseur extends Personnage {
     }
 
     public function barrier(): string {
-        // Vérifier s'il y a déjà un DefenseBoostEffect actif
+        // Is a DefenseBoostEffect already active?
         foreach ($this->statusEffects as $effect) {
             if ($effect instanceof DefenseBoostEffect) {
                 return "barrière déjà active !";

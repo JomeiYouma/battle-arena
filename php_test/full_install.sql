@@ -1,13 +1,13 @@
 -- =====================================================
--- Horus Battle Arena - Script d'installation complète
+-- Horus Battle Arena - Full install script
 -- =====================================================
 
--- 1. Création et sélection de la base de données
+-- 1. Create and select the database
 CREATE DATABASE IF NOT EXISTS horus_arena CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE horus_arena;
 
 -- =====================================================
--- 2. CRÉATION DES TABLES
+-- 2. TABLES
 -- =====================================================
 
 -- Table users
@@ -52,15 +52,15 @@ CREATE TABLE IF NOT EXISTS combat_stats (
     game_mode VARCHAR(20) DEFAULT 'single',
     team1_id INT DEFAULT NULL,
     team2_id INT DEFAULT NULL,
-    match_uuid VARCHAR(50) DEFAULT NULL COMMENT 'UUID pour grouper les stats d un meme match 5v5',
-    team_name VARCHAR(100) DEFAULT NULL COMMENT 'Nom de l equipe utilisee',
-    opponent_name VARCHAR(100) DEFAULT NULL COMMENT 'Nom de l adversaire',
+    match_uuid VARCHAR(50) DEFAULT NULL COMMENT 'UUID grouping the stats of one 5v5 match',
+    team_name VARCHAR(100) DEFAULT NULL COMMENT 'Name of the team used',
+    opponent_name VARCHAR(100) DEFAULT NULL COMMENT 'Opponent name',
     played_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Ajout d'index pour optimiser (si on utilise mariadb cela ignorera gentiment grâce au IF NOT EXISTS)
--- Si l'ajout direct de CREATE INDEX IF NOT EXISTS pose problème sur de vieilles versions MySQL, ils seront manuels, mais c'est supporté sur MariaDB récent.
+-- Optional indexes. CREATE INDEX IF NOT EXISTS needs a recent MariaDB;
+-- on MySQL, run these by hand:
 # CREATE INDEX idx_user_stats ON combat_stats(user_id, hero_id);
 # CREATE INDEX idx_user_date ON combat_stats(user_id, played_at);
 # CREATE INDEX idx_match_uuid ON combat_stats(match_uuid);
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS `team_combat_state` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================
--- 3. INSERTION DES HÉROS
+-- 3. HEROES
 -- =====================================================
 
 TRUNCATE TABLE `heroes`;

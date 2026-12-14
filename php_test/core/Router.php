@@ -1,6 +1,6 @@
 <?php
 /**
- * ROUTER - Système de routage simple pour l'application MVC
+ * ROUTER - Minimal router for the MVC application
  */
 
 class Router {
@@ -12,7 +12,7 @@ class Router {
     }
     
     /**
-     * Charger les routes depuis un fichier de configuration
+     * Load routes from a config file
      */
     public function loadRoutes(string $routesFile): void {
         if (file_exists($routesFile)) {
@@ -22,7 +22,7 @@ class Router {
     }
     
     /**
-     * Ajouter une route manuellement
+     * Register a route manually
      */
     public function add(string $method, string $path, string $controller, string $action): void {
         $key = strtoupper($method) . ' ' . $path;
@@ -30,14 +30,13 @@ class Router {
     }
     
     /**
-     * Résoudre la requête courante
-     * @return array|null [controllerClass, method, params] ou null si non trouvé
+     * Resolve the current request
+     * @return array|null [controllerClass, method, params] or null if not found
      */
     public function resolve(string $requestMethod, string $requestUri): ?array {
-        // Nettoyer l'URI
         $uri = parse_url($requestUri, PHP_URL_PATH);
         
-        // Retirer le basePath si présent
+        // Strip the base path if present
         if ($this->basePath && strpos($uri, $this->basePath) === 0) {
             $uri = substr($uri, strlen($this->basePath));
         }
@@ -49,7 +48,7 @@ class Router {
         
         $method = strtoupper($requestMethod);
         
-        // Chercher une correspondance exacte
+        // Exact match first
         $routeKey = $method . ' ' . $uri;
         if (isset($this->routes[$routeKey])) {
             return [
@@ -59,7 +58,7 @@ class Router {
             ];
         }
         
-        // Chercher une correspondance avec paramètres (ex: /user/{id})
+        // Then routes with parameters (e.g. /user/{id})
         foreach ($this->routes as $route => $handler) {
             list($routeMethod, $routePath) = explode(' ', $route, 2);
             
@@ -67,12 +66,12 @@ class Router {
                 continue;
             }
             
-            // Convertir {param} en regex
+            // Turn {param} into a named regex group
             $pattern = preg_replace('/\{([a-zA-Z_]+)\}/', '(?P<$1>[^/]+)', $routePath);
             $pattern = '#^' . $pattern . '$#';
             
             if (preg_match($pattern, $uri, $matches)) {
-                // Extraire seulement les paramètres nommés
+                // Keep only named parameters
                 $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
                 
                 return [
@@ -87,12 +86,12 @@ class Router {
     }
     
     /**
-     * Générer une URL à partir d'un nom de route
+     * Build a URL from a route name
      */
     public function url(string $path, array $params = []): string {
         $url = $this->basePath . $path;
         
-        // Remplacer les paramètres
+        // Substitute parameters
         foreach ($params as $key => $value) {
             $url = str_replace('{' . $key . '}', $value, $url);
         }
@@ -101,7 +100,7 @@ class Router {
     }
     
     /**
-     * Obtenir toutes les routes enregistrées
+     * All registered routes
      */
     public function getRoutes(): array {
         return $this->routes;

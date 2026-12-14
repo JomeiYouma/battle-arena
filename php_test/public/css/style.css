@@ -1,6 +1,6 @@
 /* ==============================================
    HORUS BATTLE ARENA - Dark Dungeon Theme
-   Rouge/Noir avec ambiance sombre et mystérieuse
+   Red/black, dark and mysterious mood
    ============================================== */
 
 /* --- VARIABLES CSS --- */
@@ -35,7 +35,7 @@ body {
     overflow-x: hidden;
 }
 
-/* Texture overlay sombre */
+/* Dark texture overlay */
 body::before {
     content: '';
     position: fixed;
@@ -50,7 +50,7 @@ body::before {
     z-index: -1;
 }
 
-/* --- TITRE PRINCIPAL --- */
+/* --- MAIN TITLE --- */
 h1 {
     text-align: center;
     font-size: 2rem;
@@ -80,7 +80,7 @@ h3 {
     letter-spacing: 2px;
 }
 
-/* --- BRAISES FLOTTANTES --- */
+/* --- FLOATING EMBERS --- */
 .embers-container {
     position: fixed;
     top: 0;
@@ -137,7 +137,7 @@ h3 {
     }
 }
 
-/* --- FORME GÉOMÉTRIQUE ABSTRAITE & COMPLEXE --- */
+/* --- ABSTRACT GEOMETRIC CENTREPIECE --- */
 .geometric-container {
     position: absolute;
     top: 45%;
@@ -151,7 +151,7 @@ h3 {
     transition: transform 0.2s ease-out;
 }
 
-/* Base pour tous les anneaux */
+/* Shared ring base */
 .hexagon-ring {
     position: absolute;
     top: 50%;
@@ -161,7 +161,7 @@ h3 {
     transform-style: preserve-3d;
 }
 
-/* Anneau 1 : Grand cercle externe segmenté */
+/* Ring 1: large segmented outer circle */
 .ring-1 {
     width: 380px;
     height: 380px;
@@ -170,7 +170,7 @@ h3 {
     animation: rotate-3d-1 30s linear infinite;
 }
 
-/* Anneau 2 : Cercle moyen fin avec lueur */
+/* Ring 2: thin glowing middle circle */
 .ring-2 {
     width: 280px;
     height: 280px;
@@ -181,7 +181,7 @@ h3 {
     animation: rotate-3d-2 20s linear infinite reverse;
 }
 
-/* Anneau 3 : Cercle interne doré */
+/* Ring 3: golden inner circle */
 .ring-3 {
     width: 180px;
     height: 180px;
@@ -189,7 +189,7 @@ h3 {
     animation: rotate-flat 10s linear infinite;
 }
 
-/* Anneau 4 : Grand orbe elliptique incliné */
+/* Ring 4: large tilted elliptical orb */
 .ring-4 {
     width: 340px;
     height: 340px;
@@ -197,7 +197,7 @@ h3 {
     animation: rotate-orb-1 15s linear infinite;
 }
 
-/* Anneau 5 : Petit cercle rapide proche du cœur */
+/* Ring 5: small fast circle near the core */
 .ring-5 {
     width: 100px;
     height: 100px;
@@ -208,7 +208,7 @@ h3 {
     animation: rotate-flat 4s linear infinite;
 }
 
-/* Particules orbitales */
+/* Orbiting particles */
 .orbital-particle {
     position: absolute;
     top: 50%;
@@ -225,7 +225,7 @@ h3 {
 .p3 { animation: orbit-3 10s linear infinite reverse; }
 .p4 { animation: orbit-4 15s linear infinite; background: var(--gold-accent); }
 
-/* Triangles décoratifs */
+/* Decorative triangles */
 .triangle {
     position: absolute;
     top: 50%;
@@ -236,14 +236,14 @@ h3 {
     border-left: 100px solid transparent;
     border-right: 100px solid transparent;
     border-bottom: 173px solid rgba(139, 0, 0, 0.05);
-    transform-origin: 50% 66%; /* Centre de rotation du triangle */
+    transform-origin: 50% 66%; /* Triangle rotation centre */
 }
 
 .t1 { animation: rotate-flat 25s linear infinite; border-bottom-color: rgba(196, 30, 58, 0.1); }
 .t2 { animation: rotate-flat 35s linear infinite reverse; transform: translate(-50%, -50%) rotate(60deg); border-bottom-color: rgba(184, 134, 11, 0.05); }
 .t3 { animation: rotate-flat 45s linear infinite; transform: translate(-50%, -50%) rotate(120deg); }
 
-/* Lignes de connexion */
+/* Connecting lines */
 .connection-line {
     position: absolute;
     top: 50%;
@@ -259,7 +259,7 @@ h3 {
 .l3 { transform: rotate(180deg) translateX(50px); opacity: 0.8; }
 .l4 { transform: rotate(270deg) translateX(50px); opacity: 0.8; }
 
-/* Cœur central complexe */
+/* Central core */
 .center-core {
     position: absolute;
     top: 50%;
@@ -288,14 +288,13 @@ h3 {
     animation: inner-pulse 0.5s ease-in-out infinite alternate;
 }
 
-/* --- ANIMATIONS COMPLEXES --- */
+/* --- CENTREPIECE ANIMATIONS --- */
 
 @keyframes rotate-flat {
     from { transform: translate(-50%, -50%) rotate(0deg); }
     to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
-/* spin-fast supprimé - identique à rotate-flat */
 
 @keyframes rotate-3d-1 {
     0% { transform: translate(-50%, -50%) rotateX(60deg) rotateZ(0deg); }
@@ -343,7 +342,7 @@ h3 {
     to { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
 }
 
-/* --- MENU PRINCIPAL --- */
+/* --- MAIN MENU --- */
 .menu-container {
     position: absolute;
     bottom: 80px;
@@ -411,7 +410,7 @@ h3 {
     border-color: #555;
 }
 
-/* --- USER BADGE (Utilisateur connecté) --- */
+/* --- USER BADGE (logged-in user) --- */
 .user-badge {
     position: absolute;
     top: 20px;
@@ -471,7 +470,7 @@ h3 {
     padding: 20px;
 }
 
-/* --- ARÈNE DE COMBAT --- */
+/* --- COMBAT ARENA --- */
 .arena {
     background: linear-gradient(180deg, var(--dungeon-gray) 0%, var(--darker-bg) 100%);
     border: 2px solid var(--primary-red);
@@ -484,7 +483,7 @@ h3 {
     margin: auto;
 }
 
-/* --- STATS ROW (EN DEHORS DE LA ZONE DE COMBAT) --- */
+/* --- STATS ROW (OUTSIDE THE COMBAT AREA) --- */
 .stats-row {
     display: flex;
     justify-content: space-between;
@@ -507,7 +506,7 @@ h3 {
     text-align: right;
 }
 
-/* --- ZONE DE COMBAT (IMAGES SEULEMENT) --- */
+/* --- COMBAT AREA (IMAGES ONLY) --- */
 .fighters-area {
     display: flex;
     justify-content: space-between;
@@ -523,7 +522,7 @@ h3 {
     overflow: visible;
 }
 
-/* Effet de brume au sol */
+/* Ground fog */
 .fighters-area::after {
     content: '';
     position: absolute;
@@ -562,7 +561,7 @@ h3 {
     transform: scaleX(-1) scale(1.05);
 }
 
-/* --- STATS DES COMBATTANTS --- */
+/* --- FIGHTER STATS --- */
 .stats {
     background: linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(139, 0, 0, 0.3) 100%);
     color: var(--text-light);
@@ -579,7 +578,7 @@ h3 {
     font-size: 0.95rem;
 }
 
-/* --- LOG DE COMBAT --- */
+/* --- COMBAT LOG --- */
 .battle-log {
     background: linear-gradient(135deg, var(--parchment) 0%, #1a1210 100%);
     border: 2px solid var(--blood-red);
@@ -619,7 +618,7 @@ h3 {
     border-bottom: none;
 }
 
-/* --- CONTRÔLES / BOUTONS D'ACTION --- */
+/* --- CONTROLS / ACTION BUTTONS --- */
 .controls {
     text-align: center;
 }
@@ -656,7 +655,7 @@ h3 {
     transform: translateY(0);
 }
 
-/* Bouton Attaque */
+/* Attack button */
 .action-btn.attack {
     background: linear-gradient(180deg, var(--accent-red) 0%, var(--blood-red) 100%);
     border-color: var(--accent-red);
@@ -667,7 +666,7 @@ h3 {
     box-shadow: 0 0 25px rgba(196, 30, 58, 0.5);
 }
 
-/* Bouton Soin */
+/* Heal button */
 .action-btn.heal {
     background: linear-gradient(180deg, #2e7d32 0%, #1b5e20 100%);
     border-color: #2e7d32;
@@ -678,7 +677,7 @@ h3 {
     box-shadow: 0 0 25px rgba(46, 125, 50, 0.5);
 }
 
-/* Bouton Abandonner */
+/* Surrender button */
 .action-btn.abandon {
     background: linear-gradient(180deg, #424242 0%, #212121 100%);
     border-color: #424242;
@@ -690,7 +689,7 @@ h3 {
     background: linear-gradient(180deg, #616161 0%, #424242 100%);
 }
 
-/* Bouton Nouveau Combat */
+/* New fight button */
 .action-btn.new-game {
     background: linear-gradient(180deg, var(--gold-accent) 0%, #8b6914 100%);
     border-color: var(--gold-accent);
@@ -711,7 +710,7 @@ h3 {
     box-shadow: 0 0 30px rgba(184, 134, 11, 0.3);
 }
 
-/* --- ÉCRAN DE SÉLECTION --- */
+/* --- SELECTION SCREEN --- */
 .select-screen {
     text-align: center;
     padding: 25px 20px;
@@ -730,7 +729,6 @@ select {
     padding: 15px;
     font-size: 1.1rem;
     font-family: inherit;
-    /* margin: 20px 0; */
     background: var(--dungeon-gray);
     color: var(--text-light);
     border: 2px solid var(--primary-red);
@@ -764,7 +762,7 @@ select option {
     }
 }
 
-/* Animation pulse-glow définie ici, utilisée par .arena */
+/* pulse-glow animation, used by .arena */
 
 /* --- RESPONSIVE --- */
 @media (max-width: 768px) {
@@ -819,10 +817,10 @@ select option {
 }
 
 /* ==============================================
-   NOUVELLES FONCTIONNALITÉS - COMBAT SYSTEM
+   COMBAT SYSTEM
    ============================================== */
 
-/* --- INDICATEUR DE TOUR --- */
+/* --- TURN INDICATOR --- */
 .turn-indicator {
     display: flex;
     justify-content: center;
@@ -850,7 +848,7 @@ select option {
     z-index: 10;
 }
 
-/* --- BADGES DE TYPE --- */
+/* --- TYPE BADGES --- */
 .type-badge {
     display: inline-block;
     padding: 3px 10px;
@@ -863,7 +861,7 @@ select option {
     vertical-align: middle;
 }
 
-/* --- BARRES DE PV --- */
+/* --- HP BARS --- */
 .stat-bar {
     width: 100%;
     height: 8px;
@@ -885,11 +883,11 @@ select option {
     background: linear-gradient(90deg, var(--blood-red), var(--accent-red));
 }
 
-/* --- INFOBULLES (TOOLTIPS) --- */
-/* Uniquement pour les hero-cards (pas dans l'arène) */
+/* --- TOOLTIPS --- */
+/* Hero cards only (not in the arena) */
 .hero-card .tooltip {
     position: absolute;
-    bottom: calc(100% + 10px); /* Positionné AU-DESSUS de l'élément */
+    bottom: calc(100% + 10px); /* Positioned ABOVE the element */
     top: auto;
     left: 50%;
     transform: translateX(-50%);
@@ -906,12 +904,12 @@ select option {
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease;
-    z-index: 10000; /* Plus haut que mystery-icon */
+    z-index: 10000; /* Above mystery-icon */
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
     pointer-events: none;
 }
 
-/* Tooltip visible seulement au hover */
+/* Tooltip only visible on hover */
 .hero-card:hover .tooltip {
     opacity: 1;
     visibility: visible;
@@ -950,7 +948,7 @@ select option {
     margin-bottom: 10px;
 }
 
-/* --- GRILLE DE SELECTION DE HÉROS --- */
+/* --- HERO SELECTION GRID --- */
 .hero-select-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -1016,7 +1014,7 @@ select option {
     margin-top: 10px;
 }
 
-/* --- BOUTONS D'ACTION ADDITIONNELS --- */
+/* --- EXTRA ACTION BUTTONS --- */
 .action-form {
     display: flex;
     flex-wrap: wrap;
@@ -1024,7 +1022,7 @@ select option {
     gap: 12px;
 }
 
-/* Style général pour tous les boutons d'action de combat */
+/* Shared style for every combat action button */
 .action-list .action-btn {
     background: linear-gradient(180deg, var(--stone-gray) 0%, var(--dungeon-gray) 100%);
     border: 2px solid var(--primary-red);
@@ -1048,7 +1046,7 @@ select option {
 .action-btn.enter-arena:hover {
    box-shadow: 0 0 30px rgba(196, 30, 58, 0.6);
 }
-/* --- STYLES DE LOG AMÉLIORÉS --- */
+/* --- LOG STYLES --- */
 .log-line.player-action {
     color: #4caf50;
     font-weight: bold;
@@ -1081,7 +1079,7 @@ select option {
     margin: 5px 0;
 }
 
-/* --- RESPONSIVE POUR NOUVELLES FEATURES --- */
+/* --- RESPONSIVE (COMBAT SYSTEM) --- */
 @media (max-width: 768px) {
     .hero-select-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -1109,13 +1107,13 @@ select option {
 }
 
 /* ==============================================
-   SYSTÈME D'EMOJI D'ACTION - ANIMATIONS
+   ACTION EMOJI - ANIMATIONS
    ============================================== */
 
-/* Container pour les emojis d'action */
-/* .fighter position déjà définie plus haut */
+/* Action emoji container */
+/* .fighter positioning is defined above */
 
-/* Emoji d'action - Animation pop */
+/* Action emoji - pop animation */
 .action-emoji {
     position: absolute;
     font-size: 3rem;
@@ -1125,26 +1123,26 @@ select option {
     text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
 }
 
-/* Position sur soi-même (centre du personnage) */
+/* On self (centre of the character) */
 .action-emoji.on-self {
     top: 30%;
     left: 50%;
     transform: translateX(-50%);
 }
 
-/* Position sur la cible (au-dessus) */
+/* On the target (above) */
 .action-emoji.on-target {
     top: 10%;
     left: 50%;
     transform: translateX(-50%);
 }
 
-/* Style différent pour les actions ennemies */
+/* Distinct style for enemy actions */
 .action-emoji.enemy-action {
     filter: hue-rotate(180deg) brightness(1.2);
 }
 
-/* Animation emoji pop */
+/* Emoji pop animation */
 @keyframes emoji-pop {
     0% {
         transform: translateX(-50%) scale(0) rotate(-20deg);
@@ -1168,7 +1166,7 @@ select option {
     }
 }
 
-/* Conteneur des indicateurs d'effets */
+/* Effect indicator container */
 .effects-container {
     position: absolute;
     bottom: -15px;
@@ -1187,7 +1185,7 @@ select option {
     flex-direction: row-reverse;
 }
 
-/* Indicateurs d'effets actifs (brûlure, etc.) */
+/* Active effect indicators (burn, etc.) */
 .effect-indicator {
     position: relative;
     font-size: 1.4rem;
@@ -1203,7 +1201,7 @@ select option {
     display: block;
 }
 
-/* Badge de durée en bas à droite de l'icône */
+/* Duration badge, bottom right of the icon */
 .effect-duration-badge {
     position: absolute;
     bottom: -4px;
@@ -1225,7 +1223,7 @@ select option {
     z-index: 10;
 }
 
-/* Tooltip au hover */
+/* Tooltip on hover */
 .effect-tooltip {
     position: absolute !important;
     bottom: 100% !important;
@@ -1276,7 +1274,7 @@ select option {
     font-style: italic;
 }
 
-/* Effet en attente (brûlure à venir) */
+/* Pending effect (upcoming burn) */
 .effect-indicator.pending {
     opacity: 0.6;
 }
@@ -1309,7 +1307,7 @@ select option {
     }
 }
 
-/* Amélioration responsive pour les emojis */
+/* Responsive emoji tweaks */
 @media (max-width: 768px) {
     .action-emoji {
         font-size: 2rem;
@@ -1332,10 +1330,10 @@ select option {
 }
 
 /* ==============================================
-   SYSTÈME DE PP (Power Points)
+   PP SYSTEM (Power Points)
    ============================================== */
 
-/* Boutons avec structure PP */
+/* Buttons with PP */
 .action-btn.has-pp {
     display: flex;
     flex-direction: column;
@@ -1356,9 +1354,9 @@ select option {
     font-size: 0.9rem;
 }
 
-/* .action-pp définie dans section action-list ci-dessous */
+/* .action-pp is defined in the action-list section below */
 
-/* Boutons désactivés (plus de PP) */
+/* Disabled buttons (no PP left) */
 .action-btn.disabled,
 .action-btn:disabled {
     opacity: 0.4;
@@ -1387,7 +1385,7 @@ select option {
 }
 
 /* ==============================================
-   NOUVELLE UI - LISTE DE SÉLECTION DES HÉROS
+   HERO SELECTION LIST
    ============================================== */
 
 .hero-list {
@@ -1463,7 +1461,7 @@ select option {
 }
 
 /* ==============================================
-   NOUVELLE UI - LISTE D'ACTIONS DÉFILANTE
+   SCROLLING ACTION LIST
    ============================================== */
 
 .action-list {
@@ -1549,7 +1547,7 @@ select option {
 
 
 /* ==============================================
-   SCROLLBARS PERSONNALISÉES - Thème Dungeon
+   CUSTOM SCROLLBARS - Dungeon theme
    ============================================== */
 
 /* Hero List Scrollbar */
@@ -1613,7 +1611,7 @@ select option {
 }
 
 /* ==============================================
-   NOM D'ATTAQUE AFFICHÉ AU-DESSUS DU PERSONNAGE
+   ATTACK NAME SHOWN ABOVE THE CHARACTER
    ============================================== */
 
 .action-name-display {
@@ -1661,10 +1659,10 @@ select option {
 }
 
 /* ==============================================
-   ANIMATION DE MORT ET PHASES D'EFFETS
+   DEATH ANIMATION AND EFFECT PHASES
    ============================================== */
 
-/* Animation de mort - Fondu */
+/* Death animation - fade */
 .fighter-dead {
     animation: death-fade 1.5s ease-out forwards;
 }
@@ -1687,7 +1685,7 @@ select option {
     }
 }
 
-/* Label de mort */
+/* Death label */
 .action-name-display.death-label {
     background: linear-gradient(180deg, rgba(50, 0, 0, 0.95) 0%, rgba(80, 0, 0, 0.9) 100%);
     border-color: #ff0000;
@@ -1714,21 +1712,21 @@ select option {
     }
 }
 
-/* Label pour phase de dégâts d'effet (brûlure, poison) */
+/* Label for the effect damage phase (burn, poison) */
 .action-name-display.effect-damage {
     background: linear-gradient(180deg, rgba(80, 20, 0, 0.95) 0%, rgba(50, 10, 0, 0.9) 100%);
     border-color: #ff5722;
     color: #ff8a50;
 }
 
-/* Label pour phase de stats d'effet (gel, buff) */
+/* Label for the effect stats phase (freeze, buff) */
 .action-name-display.effect-stats {
     background: linear-gradient(180deg, rgba(0, 40, 80, 0.95) 0%, rgba(0, 20, 50, 0.9) 100%);
     border-color: #00bcd4;
     color: #80deea;
 }
 
-/* Label pour les passifs de blessing (couleur violette) */
+/* Label for blessing passives (purple) */
 .action-name-display.blessing-passive {
     background: linear-gradient(180deg, rgba(80, 0, 128, 0.95) 0%, rgba(50, 0, 100, 0.9) 100%);
     border-color: #9932cc;
@@ -1736,7 +1734,7 @@ select option {
     text-shadow: 0 0 15px rgba(153, 50, 204, 0.6);
 }
 
-/* Image d'animation blessing (grande, comme action-emoji) */
+/* Blessing animation image (large, like action-emoji) */
 .blessing-action-img {
     position: absolute;
     width: 120px;
@@ -1797,7 +1795,7 @@ select option {
     display: flex;
     justify-content: center;
     gap: 20px;
-    align-items: stretch; /* Aligner la hauteur */
+    align-items: stretch; /* Match heights */
     margin-top: 20px;
     height: 180px;
 }
@@ -1959,7 +1957,7 @@ select option {
     position: relative;
 }
 
-/* Petit ornement doré pour la description */
+/* Small golden ornament for the description */
 .action-description::before {
     content: '';
     position: absolute;
@@ -2002,17 +2000,17 @@ select option {
 }
 
 /* ==============================================
-   SIMULATION - Page de statistiques d'équilibrage
+   SIMULATION - Balancing statistics page
    ============================================== */
 
-/* --- CONTAINER PRINCIPAL --- */
+/* --- MAIN CONTAINER --- */
 .simulation-container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
 }
 
-/* --- LIEN MENU SIMULER --- */
+/* --- SIMULATE MENU LINK --- */
 .simulate-link {
     display: inline-block;
     text-decoration: none;
@@ -2027,7 +2025,7 @@ select option {
     box-shadow: 0 0 25px rgba(33, 150, 243, 0.5) !important;
 }
 
-/* --- FORMULAIRE DE SIMULATION --- */
+/* --- SIMULATION FORM --- */
 .simulation-form {
     background: linear-gradient(135deg, var(--dungeon-gray) 0%, var(--darker-bg) 100%);
     border: 2px solid var(--primary-red);
@@ -2048,7 +2046,7 @@ select option {
     color: var(--gold-accent);
 }
 
-/* Input number pour combats */
+/* Fight count input */
 .form-group input[type="number"] {
     width: 150px;
     padding: 12px 18px;
@@ -2065,11 +2063,11 @@ select option {
     box-shadow: 
         0 4px 10px rgba(0, 0, 0, 0.5),
         inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    -moz-appearance: textfield; /* Firefox: masquer les flèches */
+    -moz-appearance: textfield; /* Firefox: hide the spinner */
     appearance: textfield; /* Standard */
 }
 
-/* Masquer les flèches spin sur Chrome/Safari/Edge */
+/* Hide the spinner on Chrome/Safari/Edge */
 .form-group input[type="number"]::-webkit-outer-spin-button,
 .form-group input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -2118,7 +2116,7 @@ select option {
     box-shadow: 0 0 30px rgba(33, 150, 243, 0.6) !important;
 }
 
-/* --- RÉSULTATS --- */
+/* --- RESULTS --- */
 .simulation-results {
     background: linear-gradient(135deg, var(--dungeon-gray) 0%, var(--darker-bg) 100%);
     border: 2px solid var(--primary-red);
@@ -2142,7 +2140,7 @@ select option {
     margin-bottom: 20px;
 }
 
-/* --- LÉGENDE D'ÉQUILIBRAGE --- */
+/* --- BALANCE LEGEND --- */
 .balance-legend {
     display: flex;
     flex-wrap: wrap;
@@ -2167,7 +2165,7 @@ select option {
 .legend-item.slightly-weak { color: #ffeb3b; border-left: 3px solid #ffeb3b; }
 .legend-item.underpowered { color: #2196f3; border-left: 3px solid #2196f3; }
 
-/* --- TABLEAU DE RÉSULTATS --- */
+/* --- RESULTS TABLE --- */
 .results-table {
     width: 100%;
     border-collapse: collapse;
@@ -2198,7 +2196,7 @@ select option {
     background: rgba(255, 255, 255, 0.05);
 }
 
-/* Classes d'équilibrage pour les lignes */
+/* Row balance classes */
 .results-table tr.overpowered {
     background: rgba(255, 82, 82, 0.15);
     border-left: 4px solid #ff5252;
@@ -2241,7 +2239,7 @@ select option {
     color: #f44336;
 }
 
-/* Barre de winrate */
+/* Win rate bar */
 .winrate-bar-container {
     position: relative;
     width: 100%;
@@ -2272,7 +2270,7 @@ select option {
     z-index: 1;
 }
 
-/* --- MATRICE DE MATCHUPS --- */
+/* --- MATCHUP MATRIX --- */
 .matrix-help {
     text-align: center;
     color: var(--text-dim);
@@ -2671,7 +2669,6 @@ select option {
 
 .custom-tooltip.visible {
     opacity: 1;
-   /*  transform: translateY(0); */
 }
 
 /* ============ STAT CHANGE ANIMATIONS ============ */

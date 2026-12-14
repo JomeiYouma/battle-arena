@@ -1,5 +1,5 @@
 <?php
-/** DESTINYLINKEFFECT - Lien de destin (dégâts partagés) */
+/** DESTINYLINKEFFECT - Destiny link (shared damage) */
 
 require_once __DIR__ . '/../StatusEffect.php';
 
@@ -26,12 +26,12 @@ class DestinyLinkEffect extends StatusEffect {
     }
 
     public function resolveDamage(Personnage $owner): ?array {
-        // Les dégâts sont gérés via le hook onReceiveDamage dans Personnage
+        // Damage is handled by the onReceiveDamage hook in Personnage
         return null;
     }
 
     public function resolveStats(Personnage $owner): ?array {
-        // Pas de modification de stats, juste un lien passif
+        // No stat change, just a passive link
         return null;
     }
 

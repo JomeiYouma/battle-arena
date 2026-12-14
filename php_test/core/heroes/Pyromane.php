@@ -1,5 +1,5 @@
 <?php
-/** PYROMANE - Feu et sacrifices pour dégâts massifs */
+/** PYROMANE - Fire and self-sacrifice for massive damage */
 
 class Pyromane extends Personnage {
     

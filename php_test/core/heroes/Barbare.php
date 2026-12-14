@@ -1,5 +1,5 @@
 <?php
-/** BARBARE - Force brute, plus dangereux quand blessé */
+/** BARBARE - Brute strength, more dangerous when wounded */
 
 class Barbare extends Personnage {
     
@@ -63,7 +63,7 @@ class Barbare extends Personnage {
     }
 
     public function warcry(): string {
-        // Vérifier s'il y a déjà un AttackBoostEffect actif
+        // Is an AttackBoostEffect already active?
         foreach ($this->statusEffects as $effect) {
             if ($effect instanceof AttackBoostEffect) {
                 return "a déjà crié !";

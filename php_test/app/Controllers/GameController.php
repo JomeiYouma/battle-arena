@@ -1,26 +1,26 @@
 <?php
 /**
- * GAMECONTROLLER - Gestion des modes de jeu
+ * GAMECONTROLLER - Game modes
  */
 
 class GameController extends Controller {
     
     /**
-     * Mode Solo - Sélection du héros et combat
+     * Solo mode - hero selection and combat
      */
     public function singlePlayer(): void {
-        // Traitement abandon/nouveau jeu
+        // Handle surrender / new game
         if ($this->post('logout') || $this->post('new_game')) {
             $this->cleanupCombatSession();
             $this->redirect('/');
         }
         
-        // Initialisation du combat
+        // Start the combat
         if ($this->post('hero_choice') && !isset($_SESSION['combat'])) {
             $this->initSinglePlayerCombat();
         }
         
-        // Action en combat
+        // Combat action
         if ($this->post('action') && isset($_SESSION['combat'])) {
             $combat = $_SESSION['combat'];
             if (!$combat->isOver()) {
@@ -28,7 +28,7 @@ class GameController extends Controller {
             }
         }
         
-        // Préparer les données pour la vue
+        // Prepare view data
         $data = [
             'pageTitle' => 'Combat Solo - Horus Battle Arena',
             'extraCss' => ['shared-selection', 'single_player', 'combat'],
@@ -44,10 +44,10 @@ class GameController extends Controller {
     }
     
     /**
-     * Mode Multijoueur - Menu de sélection du mode
+     * Multiplayer - mode selection menu
      */
     public function multiplayer(): void {
-        // Nettoyer les données de match précédent
+        // Clear previous match data
         $this->cleanupMatchSession();
         
         $data = [
@@ -61,7 +61,7 @@ class GameController extends Controller {
     }
     
     /**
-     * Multijoueur 1v1 - Sélection du héros
+     * 1v1 multiplayer - hero selection
      */
     public function multiplayerSelection(): void {
         $data = [
@@ -77,10 +77,10 @@ class GameController extends Controller {
     }
     
     /**
-     * Multijoueur 5v5 - Sélection de l'équipe
+     * 5v5 multiplayer - team selection
      */
     public function selection5v5(): void {
-        // 5v5 requiert d'être connecté
+        // 5v5 requires a logged-in user
         if (!User::isLoggedIn()) {
             $this->redirect('/login?redirect=game/5v5-selection');
         }
@@ -88,7 +88,7 @@ class GameController extends Controller {
         $userId = User::getCurrentUserId();
         $pdo = Database::getInstance();
         
-        // Récupérer les équipes de l'utilisateur (5 héros obligatoires)
+        // User's teams (5 heroes required)
         $stmt = $pdo->prepare("
             SELECT t.*, 
                    COUNT(tm.id) as hero_count
@@ -102,7 +102,7 @@ class GameController extends Controller {
         $stmt->execute([$userId]);
         $userTeams = $stmt->fetchAll();
         
-        // Charger les bénédictions pour l'affichage
+        // Load blessings for display
         require_once COMPONENTS_PATH . '/selection-utils.php';
         $blessingsList = getBlessingsList();
         $blessingsById = [];
@@ -110,10 +110,10 @@ class GameController extends Controller {
             $blessingsById[$b['id']] = $b;
         }
         
-        // Charger les membres pour chaque équipe
+        // Load members for each team
         $teamsWithMembers = [];
         
-        // Préparer la requête UNE SEULE FOIS avant la boucle (optimisation)
+        // Prepare the statement ONCE, outside the loop
         $stmtMembers = $pdo->prepare("
             SELECT tm.position, tm.hero_id, tm.blessing_id, h.*
             FROM team_members tm
@@ -148,12 +148,12 @@ class GameController extends Controller {
     }
     
     /**
-     * Combat multijoueur
+     * Multiplayer combat
      */
     public function multiplayerCombat(): void {
         $matchId = $this->get('match_id') ?? $_SESSION['matchId'] ?? null;
         
-        // Traitement abandon
+        // Handle surrender
         if ($this->post('abandon_multi')) {
             $this->handleAbandon($matchId);
             $this->redirect('/');
@@ -165,7 +165,7 @@ class GameController extends Controller {
         
         $_SESSION['matchId'] = $matchId;
         
-        // Charger le match
+        // Load the match
         $matchFile = DATA_PATH . '/matches/' . $matchId . '.json';
         
         if (!file_exists($matchFile)) {
@@ -180,7 +180,7 @@ class GameController extends Controller {
             $this->redirect('/game/multiplayer');
         }
         
-        // Charger état combat
+        // Load combat state
         $stateFile = DATA_PATH . '/matches/' . $matchId . '.state';
         $multiCombat = null;
         
@@ -188,7 +188,7 @@ class GameController extends Controller {
             $multiCombat = MultiCombat::load($stateFile);
         }
         
-        // Créer état initial si nécessaire
+        // Create the initial state if needed
         if (!$multiCombat && isset($matchData['player1']['hero'])) {
             try {
                 $multiCombat = MultiCombat::create($matchData['player1'], $matchData['player2']);
@@ -196,16 +196,16 @@ class GameController extends Controller {
                     $multiCombat->save($stateFile);
                 }
             } catch (Exception $e) {
-                error_log("Erreur initialisation combat: " . $e->getMessage());
+                error_log("Combat initialisation error: " . $e->getMessage());
             }
         }
         
-        // Déterminer le rôle du joueur
+        // Determine the player's role
         $sessionId = session_id();
         $isP1 = ($matchData['player1']['session'] === $sessionId);
         $is5v5 = $matchData['mode'] === '5v5' || ($multiCombat instanceof TeamCombat);
         
-        // Construire l'état du jeu
+        // Build the game state
         $gameState = $this->buildGameState($multiCombat, $matchData, $sessionId, $isP1);
         
         $data = [
@@ -226,26 +226,26 @@ class GameController extends Controller {
     }
     
     /**
-     * 5v5 - Setup de test
+     * 5v5 - test setup
      */
     public function setup5v5(): void {
-        // Redirection temporaire - ce setup crée un match test
+        // Temporary redirect - this setup creates a test match
         header('Location: /nodeTest2/mood-checker/php_test/pages/game/multiplayer_5v5_setup.php');
         exit;
     }
     
     /**
-     * Simulation de combat - Statistiques d'équilibrage
+     * Combat simulation - balancing statistics
      */
     public function simulation(): void {
-        set_time_limit(0); // Pas de limite de temps
+        set_time_limit(0);
         
-        // Charger les utilitaires
+        // Load helpers
         require_once COMPONENTS_PATH . '/selection-utils.php';
         
         $personnages = getHeroesList();
         
-        // Liste des bénédictions disponibles
+        // Available blessings
         $blessingsList = [
             ['id' => 'none', 'name' => 'Aucune', 'emoji' => '❌'],
             ['id' => 'WheelOfFortune', 'name' => 'Roue de Fortune', 'emoji' => '🎰'],
@@ -261,7 +261,7 @@ class GameController extends Controller {
         $nbPersonnages = count($personnages);
         $nbMatchups = ($nbPersonnages * ($nbPersonnages - 1)) / 2;
         
-        // Variables pour les résultats
+        // Result holders
         $results = null;
         $blessingResults = null;
         $combatsPerMatchup = 10;
@@ -269,14 +269,14 @@ class GameController extends Controller {
         $selectedBlessing = 'all';
         $opponentBlessingMode = 'same';
         
-        // Simulation classique
+        // Classic simulation
         if (isset($_POST['simulate'])) {
             $combatsPerMatchup = (int) $_POST['combats_count'];
             $combatsPerMatchup = max(1, min(1000, $combatsPerMatchup));
             $results = $this->runClassicSimulation($personnages, $combatsPerMatchup);
         }
         
-        // Simulation avec bénédictions
+        // Simulation with blessings
         if (isset($_POST['simulate_blessing'])) {
             $combatsPerMatchup = (int) $_POST['combats_count_blessing'];
             $combatsPerMatchup = max(1, min(500, $combatsPerMatchup));
@@ -308,7 +308,7 @@ class GameController extends Controller {
     }
     
     /**
-     * Crée une instance fraîche d'un personnage à partir de ses stats
+     * Create a fresh character instance from its stats
      */
     private function createFighter(array $stats): Personnage {
         $class = $stats['type'];
@@ -322,12 +322,12 @@ class GameController extends Controller {
     }
     
     /**
-     * Lance la simulation classique
+     * Run the classic simulation
      */
     private function runClassicSimulation(array $personnages, int $combatsPerMatchup): array {
         $stats = [];
         
-        // Initialiser les stats pour chaque personnage
+        // Initialise stats for each character
         foreach ($personnages as $p) {
             $stats[$p['id']] = [
                 'id' => $p['id'],
@@ -342,7 +342,7 @@ class GameController extends Controller {
             ];
         }
         
-        // Faire combattre chaque paire de personnages
+        // Fight every pair of characters
         $count = count($personnages);
         for ($i = 0; $i < $count; $i++) {
             for ($j = $i + 1; $j < $count; $j++) {
@@ -353,7 +353,7 @@ class GameController extends Controller {
                 $p2Wins = 0;
                 $totalTurns = 0;
                 
-                // Lancer N combats pour cette paire
+                // Run N fights for this pair
                 for ($n = 0; $n < $combatsPerMatchup; $n++) {
                     $fighter1 = $this->createFighter($p1);
                     $fighter2 = $this->createFighter($p2);
@@ -369,7 +369,7 @@ class GameController extends Controller {
                     }
                 }
                 
-                // Mettre à jour les stats globales
+                // Update global stats
                 $stats[$p1['id']]['wins'] += $p1Wins;
                 $stats[$p1['id']]['losses'] += $p2Wins;
                 $stats[$p1['id']]['battles'] += $combatsPerMatchup;
@@ -380,7 +380,7 @@ class GameController extends Controller {
                 $stats[$p2['id']]['battles'] += $combatsPerMatchup;
                 $stats[$p2['id']]['totalTurns'] += $totalTurns;
                 
-                // Stocker les résultats du matchup
+                // Store the matchup results
                 $stats[$p1['id']]['matchups'][$p2['id']] = [
                     'opponent' => $p2['name'],
                     'wins' => $p1Wins,
@@ -397,7 +397,7 @@ class GameController extends Controller {
             }
         }
         
-        // Calculer les moyennes et ratios
+        // Compute averages and ratios
         foreach ($stats as $id => &$s) {
             if ($s['battles'] > 0) {
                 $s['winRate'] = round(($s['wins'] / $s['battles']) * 100, 1);
@@ -408,14 +408,14 @@ class GameController extends Controller {
             }
         }
         
-        // Trier par winRate décroissant
+        // Sort by descending winRate
         uasort($stats, fn($a, $b) => $b['winRate'] <=> $a['winRate']);
         
         return $stats;
     }
     
     /**
-     * Crée une instance de bénédiction à partir de son ID
+     * Create a blessing instance from its ID
      */
     private function createBlessing(string $blessingId): ?Blessing {
         if ($blessingId === 'none') return null;
@@ -429,7 +429,7 @@ class GameController extends Controller {
     }
     
     /**
-     * Crée un combattant avec une bénédiction optionnelle
+     * Create a fighter with an optional blessing
      */
     private function createFighterWithBlessing(array $stats, ?string $blessingId = null): Personnage {
         $fighter = $this->createFighter($stats);
@@ -443,27 +443,27 @@ class GameController extends Controller {
     }
     
     /**
-     * Lance la simulation avec bénédictions
+     * Run the simulation with blessings
      */
     private function runBlessingSimulation(array $personnages, array $blessingsList, int $combatsPerMatchup, string $selectedHero, string $selectedBlessing, string $opponentBlessingMode): array {
         $results = [];
         
-        // Filtrer les bénédictions (exclure 'none')
+        // Filter blessings (exclude 'none')
         $activeBlessings = array_filter($blessingsList, fn($b) => $b['id'] !== 'none');
         
-        // Déterminer les héros à tester
+        // Heroes to test
         $herosToTest = ($selectedHero === 'all') 
             ? $personnages 
             : array_filter($personnages, fn($p) => $p['id'] === $selectedHero);
         
-        // Déterminer les bénédictions à tester pour le héros
+        // Blessings to test for this hero
         $blessingsToTest = ($selectedBlessing === 'all') 
             ? $activeBlessings 
             : array_filter($activeBlessings, fn($b) => $b['id'] === $selectedBlessing);
         
         foreach ($herosToTest as $hero) {
             foreach ($blessingsToTest as $heroBlessing) {
-                // Clé unique pour ce héros+bénédiction
+                // Unique key for this hero + blessing
                 $key = $hero['id'] . '_' . $heroBlessing['id'];
                 
                 $results[$key] = [
@@ -480,11 +480,11 @@ class GameController extends Controller {
                     'matchups' => []
                 ];
                 
-                // Autres héros comme adversaires
+                // Other heroes as opponents
                 foreach ($personnages as $opponent) {
                     if ($opponent['id'] === $hero['id']) continue;
                     
-                    // Déterminer les bénédictions adverses à tester
+                    // Opponent blessings to test
                     if ($opponentBlessingMode === 'same') {
                         $opponentBlessings = [$heroBlessing];
                     } else {
@@ -498,7 +498,7 @@ class GameController extends Controller {
                         $oppWins = 0;
                         $totalTurns = 0;
                         
-                        // Lancer les combats
+                        // Run the fights
                         for ($n = 0; $n < $combatsPerMatchup; $n++) {
                             $fighter1 = $this->createFighterWithBlessing($hero, $heroBlessing['id']);
                             $fighter2 = $this->createFighterWithBlessing($opponent, $oppBlessing['id']);
@@ -514,7 +514,7 @@ class GameController extends Controller {
                             }
                         }
                         
-                        // Stocker les résultats
+                        // Store the results
                         $results[$key]['wins'] += $heroWins;
                         $results[$key]['losses'] += $oppWins;
                         $results[$key]['battles'] += $combatsPerMatchup;
@@ -534,7 +534,7 @@ class GameController extends Controller {
             }
         }
         
-        // Calculer les moyennes
+        // Compute averages
         foreach ($results as $key => &$r) {
             if ($r['battles'] > 0) {
                 $r['winRate'] = round(($r['wins'] / $r['battles']) * 100, 1);
@@ -545,13 +545,13 @@ class GameController extends Controller {
             }
         }
         
-        // Trier par winRate décroissant
+        // Sort by descending winRate
         uasort($results, fn($a, $b) => $b['winRate'] <=> $a['winRate']);
         
         return $results;
     }
     
-    // === Méthodes privées ===
+    // === Private methods ===
     
     private function cleanupCombatSession(): void {
         $userId = $_SESSION['user_id'] ?? null;
@@ -610,7 +610,7 @@ class GameController extends Controller {
         $hero = new $heroClass($heroStats['pv'], $heroStats['atk'], $heroDisplayName, $heroStats['def'] ?? 5, $heroStats['speed'] ?? 10);
         $enemy = new $enemyClass($enemyStats['pv'], $enemyStats['atk'], $enemyStats['name'], $enemyStats['def'] ?? 5, $enemyStats['speed'] ?? 10);
         
-        // Appliquer bénédiction
+        // Apply the blessing
         $blessingId = $this->post('blessing_choice');
         if ($blessingId && file_exists(CORE_PATH . '/blessings/' . $blessingId . '.php')) {
             require_once CORE_PATH . '/blessings/' . $blessingId . '.php';
@@ -672,7 +672,7 @@ class GameController extends Controller {
             $gameState['turn'] = $matchData['turn'] ?? 1;
             $gameState['isOver'] = $multiCombat->isOver();
             
-            // Déterminer qui doit jouer
+            // Whose turn is it?
             $myRole = $isP1 ? 'p1' : 'p2';
             $actions = $matchData['current_turn_actions'] ?? [];
             $gameState['waiting_for_me'] = !isset($actions[$myRole]) && !$gameState['isOver'];
@@ -688,7 +688,7 @@ class GameController extends Controller {
             return $gameState;
         }
         
-        // Mode test UI
+        // UI test mode
         $myPlayer = $isP1 ? $matchData['player1'] : $matchData['player2'];
         $oppPlayer = $isP1 ? $matchData['player2'] : $matchData['player1'];
         $myHero = $myPlayer['hero'] ?? $myPlayer['heroes'][0] ?? null;

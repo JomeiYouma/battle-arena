@@ -1,5 +1,5 @@
 <?php
-/** GUERRIER - Rage et protection */
+/** GUERRIER - Rage and protection */
 
 class Guerrier extends Personnage {
     
@@ -56,7 +56,7 @@ class Guerrier extends Personnage {
     }
 
     public function rage(): string {
-        // Vérifier s'il y a déjà un AttackBoostEffect actif
+        // Is an AttackBoostEffect already active?
         foreach ($this->statusEffects as $effect) {
             if ($effect instanceof AttackBoostEffect) {
                 return "est déjà en rage !";
@@ -67,7 +67,7 @@ class Guerrier extends Personnage {
     }
 
     public function shield(): string {
-        // Vérifier s'il y a déjà un DefenseBoostEffect actif
+        // Is a DefenseBoostEffect already active?
         foreach ($this->statusEffects as $effect) {
             if ($effect instanceof DefenseBoostEffect) {
                 return "bouclier déjà actif !";
