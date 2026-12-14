@@ -1,5 +1,5 @@
 <?php
-/** VUE: Multiplayer - Menu de sélection du mode */
+/** VIEW: Multiplayer - mode selection menu */
 ?>
 
 <div class="multi-container">

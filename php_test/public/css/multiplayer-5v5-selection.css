@@ -1,5 +1,5 @@
 /* ===== MULTIPLAYER 5v5 SELECTION STYLES ===== */
-/* Page de sélection d'équipe pour mode 5v5 */
+/* Team selection page for 5v5 mode */
 
 /* ===== HEADER ===== */
 .selection-header {
@@ -296,7 +296,7 @@
 }
 
 .btn-cancel {
-    margin-top: 1.5rem; /* Réduit de 2rem à 1.5rem pour rapprocher du haut */
+    margin-top: 1.5rem;
     padding: 0.8rem 2rem;
     background: var(--stone-gray);
     color: var(--text-light);
@@ -313,7 +313,7 @@
 }
 
 /* ===== RESPONSIVE ===== */
-/* Tablettes et écrans moyens */
+/* Tablets and medium screens */
 @media (max-width: 1024px) {
     .team-card {
         flex-direction: column;
@@ -334,7 +334,7 @@
     }
 }
 
-/* Mobiles et petits écrans */
+/* Phones and small screens */
 @media (max-width: 768px) {
     .teams-list {
         padding: 0 1rem 1rem;
@@ -386,7 +386,7 @@
     }
 }
 
-/* Très petits écrans */
+/* Very small screens */
 @media (max-width: 480px) {
     .team-members-preview {
         flex-wrap: wrap;

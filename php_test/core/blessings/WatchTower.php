@@ -1,5 +1,5 @@
 <?php
-/** WATCHTOWER - Bénédiction Tour de Garde */
+/** WATCHTOWER - "Tour de Garde" blessing */
 
 require_once __DIR__ . '/../Blessing.php';
 
@@ -15,7 +15,7 @@ class WatchTower extends Blessing {
 
     public function modifyStat(string $stat, int $currentValue, Personnage $owner): int {
         if ($stat === 'atk') {
-            // ATK = DEF + 0.2 * ATK de base
+            // ATK = DEF + 0.2 * base ATK
             return $owner->getDef() + (int)($owner->getBaseAtk() * 0.2);
         }
         return $currentValue;

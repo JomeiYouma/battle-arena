@@ -1,6 +1,6 @@
 <?php
 /**
- * ROUTES - Définition des routes de l'application
+ * ROUTES - Application routes
  * Format: 'METHOD /path' => [Controller::class, 'method']
  */
 
@@ -33,7 +33,7 @@ return [
     'GET /game/simulation' => ['GameController', 'simulation'],
     'POST /game/simulation' => ['GameController', 'simulation'],
     
-    // API routes (gardera une logique séparée pour compatibilité)
+    // API routes (legacy logic kept separate for compatibility)
     'GET /api' => ['ApiController', 'handle'],
     'POST /api' => ['ApiController', 'handle'],
     

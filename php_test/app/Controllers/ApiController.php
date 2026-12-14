@@ -1,15 +1,15 @@
 <?php
 /**
- * APICONTROLLER - Intègre l'ancienne API pour compatibilité
+ * APICONTROLLER - Wraps the legacy API for compatibility
  */
 
 class ApiController extends Controller {
     
     /**
-     * Inclure et exécuter l'ancienne API
+     * Include and run the legacy API
      */
     public function handle(): void {
-        // Inclure directement l'ancienne API pour éviter les problèmes de redirection
+        // Include the legacy API directly to avoid redirect issues
         require_once APP_ROOT . '/api.php';
         exit;
     }

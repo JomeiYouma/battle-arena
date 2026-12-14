@@ -1,40 +1,40 @@
 <?php
-/** TEAMCOMBAT - Combat multijoueur 5v5 avec équipes et switch */
+/** TEAMCOMBAT - 5v5 multiplayer team combat with hero switching */
 
 require_once __DIR__ . '/MultiCombat.php';
 
 class TeamCombat extends MultiCombat {
-    // Équipes complètes
+    // Full teams
     private array $player1Team = [];  // 5 Personnage objects
     private array $player2Team = [];
     
-    // Indices des héros actuels
+    // Active hero indexes
     private int $currentPlayer1Index = 0;
     private int $currentPlayer2Index = 0;
     
-    // Enregistrement des informations de switch
+    // Switch bookkeeping
     private array $switchLogs = [];
     
-    // État du switch obligatoire après mort
+    // Forced switch state after a hero dies
     private bool $player1NeedsForcedSwitch = false;
     private bool $player2NeedsForcedSwitch = false;
 
     public function __construct(array $player1Team, array $player2Team) {
         if (count($player1Team) !== 5 || count($player2Team) !== 5) {
-            throw new Exception("Les équipes doivent contenir exactement 5 héros");
+            throw new Exception("Teams must contain exactly 5 heroes");
         }
 
-        // Stocker les équipes complètes
+        // Store the full teams
         $this->player1Team = $player1Team;
         $this->player2Team = $player2Team;
 
-        // Initialiser le combat parent avec le premier héros de chaque équipe
+        // Initialise the parent combat with each team's first hero
         parent::__construct($player1Team[0], $player2Team[0]);
 
-        // Établir les références croisées pour les passifs
+        // Cross-reference opponents for passives
         $this->setupOpponentReferences();
 
-        // Log du début du combat d'équipe
+        // Log the start of the team fight
         $this->logs[] = "🏆 COMBAT D'ÉQUIPE 5v5";
         $this->logs[] = "⚔️ Équipe 1: " . implode(", ", array_map(fn($h) => $h->getName(), $player1Team));
         $this->logs[] = "⚔️ Équipe 2: " . implode(", ", array_map(fn($h) => $h->getName(), $player2Team));
@@ -52,15 +52,15 @@ class TeamCombat extends MultiCombat {
     // ============================================
 
     /**
-     * Créer un combat d'équipe à partir des données d'un match JSON
+     * Create a team combat from JSON match data
      * 
-     * @param array $p1Data Données joueur 1 avec 'team_id' ou 'heroes' array
-     * @param array $p2Data Données joueur 2 avec 'team_id' ou 'heroes' array
-     * @return TeamCombat|null Retourne null si impossible de créer
+     * @param array $p1Data Player 1 data with 'team_id' or a 'heroes' array
+     * @param array $p2Data Player 2 data with 'team_id' or a 'heroes' array
+     * @return TeamCombat|null null if the combat cannot be created
      */
     public static function create($p1Data, $p2Data): ?TeamCombat {
         try {
-            // Récupérer les héros à partir des données
+            // Get heroes from the data
             $p1Heroes = $p1Data['heroes'] ?? null;
             $p2Heroes = $p2Data['heroes'] ?? null;
             
@@ -68,12 +68,12 @@ class TeamCombat extends MultiCombat {
                 return null;
             }
             
-            // Blessing global pour l'équipe (fallback si les héros n'ont pas leur propre blessing)
+            // Team-wide blessing (fallback when a hero has no blessing of its own)
             $p1GlobalBlessing = $p1Data['blessing_id'] ?? null;
             $p2GlobalBlessing = $p2Data['blessing_id'] ?? null;
             
-            // Créer les objets Personnage pour chaque héros
-            // Priorité: blessing du héros > blessing global de l'équipe
+            // Build a Personnage object for each hero
+            // Priority: hero blessing > team-wide blessing
             $team1 = [];
             foreach ($p1Heroes as $heroData) {
                 $blessingId = $heroData['blessing_id'] ?? $p1GlobalBlessing;
@@ -94,26 +94,19 @@ class TeamCombat extends MultiCombat {
     }
 
     /**
-     * Créer un objet Personnage à partir de données héros
-     * (Réutilise la logique de MultiCombat)
+     * Build a Personnage object from hero data
+     * (Same logic as MultiCombat)
      */
     private static function createHeroFromData($heroData, $blessingId = null): Personnage {
-        error_log("createHeroFromData: " . json_encode($heroData));
-        
         $type = $heroData['type'];
-        error_log("Hero type: $type");
         
-        // Les types sont les vrais noms des classes
+        // Hero types are the actual class names
         $heroClass = $type;
         
         $fullClassName = '\\' . $heroClass;
-        error_log("Full class name: $fullClassName");
         
         if (!class_exists($fullClassName)) {
-            error_log("Class not found: $fullClassName - trying to load");
-            // Try loading with require_once
             $heroFile = __DIR__ . '/heroes/' . $type . '.php';
-            error_log("Trying to load: $heroFile");
             if (file_exists($heroFile)) {
                 require_once $heroFile;
             }
@@ -123,7 +116,6 @@ class TeamCombat extends MultiCombat {
             }
         }
         
-        // Créer le héros avec ses paramètres
         $hero = new $fullClassName(
             $heroData['pv'] ?? 100,
             $heroData['atk'] ?? 15,
@@ -132,9 +124,7 @@ class TeamCombat extends MultiCombat {
             $heroData['speed'] ?? 10
         );
         
-        error_log("Hero created: " . $hero->getName());
-        
-        // Appliquer une bénédiction si fournie
+        // Apply a blessing if one was provided
         if ($blessingId) {
             $blessingClass = $blessingId;
             $blessingPath = __DIR__ . '/blessings/' . $blessingClass . '.php';
@@ -142,7 +132,6 @@ class TeamCombat extends MultiCombat {
                 require_once $blessingPath;
                 if (class_exists($blessingClass)) {
                     $hero->addBlessing(new $blessingClass());
-                    error_log("Blessing applied: $blessingClass");
                 }
             }
         }
@@ -155,19 +144,18 @@ class TeamCombat extends MultiCombat {
     // ============================================
 
     /**
-     * Override getStateForUser pour retourner l'image du héros actuel en 5v5
+     * Override getStateForUser to return the active hero's image in 5v5
      */
     public function getStateForUser($sessionId, $metaData) {
-        // Appeler la méthode parent
         $state = parent::getStateForUser($sessionId, $metaData);
         
-        // Récupérer l'équipe et l'index du héros actuel
+        // Get the team and the active hero index
         $isP1 = ($metaData['player1']['session'] === $sessionId);
         $heroesData = $isP1 ? ($metaData['player1']['heroes'] ?? []) : ($metaData['player2']['heroes'] ?? []);
         $currentIndex = $isP1 ? $this->currentPlayer1Index : $this->currentPlayer2Index;
         $oppCurrentIndex = $isP1 ? $this->currentPlayer2Index : $this->currentPlayer1Index;
         
-        // En 5v5, utiliser le NOM DU HÉROS ACTIF (pas le display_name qui est le nom d'équipe)
+        // In 5v5, show the ACTIVE HERO's name (display_name holds the team name)
         $myTeam = $isP1 ? $this->player1Team : $this->player2Team;
         $oppTeam = $isP1 ? $this->player2Team : $this->player1Team;
         
@@ -184,27 +172,27 @@ class TeamCombat extends MultiCombat {
             $state['opponent']['type'] = $oppActiveHero->getType();
         }
         
-        // Retourner l'image du héros actuel - toujours 'p1' pour le joueur (à gauche de l'écran)
+        // Active hero image - always 'p1' for the player (left side of the screen)
         if (isset($heroesData[$currentIndex]['images'])) {
             $state['me']['img'] = $heroesData[$currentIndex]['images']['p1'] ?? $state['me']['img'];
         }
         
-        // Même chose pour l'adversaire - toujours 'p2' pour l'adversaire (à droite de l'écran)
+        // Same for the opponent - always 'p2' (right side of the screen)
         $oppHeroesData = $isP1 ? ($metaData['player2']['heroes'] ?? []) : ($metaData['player1']['heroes'] ?? []);
         
         if (isset($oppHeroesData[$oppCurrentIndex]['images'])) {
             $state['opponent']['img'] = $oppHeroesData[$oppCurrentIndex]['images']['p2'] ?? $state['opponent']['img'];
         }
         
-        // Ajouter le flag de forced switch si le héros actif est mort
+        // Flag a forced switch if the active hero is dead
         $state['needsForcedSwitch'] = $isP1 ? $this->player1NeedsForcedSwitch : $this->player2NeedsForcedSwitch;
         
-        // Ajouter l'action SWITCH si des héros sont disponibles pour remplacer
+        // Add the SWITCH action if replacement heroes are available
         $teamNum = $isP1 ? 1 : 2;
         $availableSwitches = $this->getAvailableSwitchTargets($teamNum);
         
         if (!empty($availableSwitches) && !$state['needsForcedSwitch']) {
-            // Ajouter l'action SWITCH uniquement si pas en forced switch (qui a son propre UI)
+            // Only when not in a forced switch (which has its own UI)
             $state['actions']['switch'] = [
                 'label' => 'Switch',
                 'emoji' => '🔄',
@@ -214,7 +202,7 @@ class TeamCombat extends MultiCombat {
             ];
         }
         
-        // ===== AJOUTER LES DONNÉES D'ÉQUIPE POUR LES SIDEBARS =====
+        // ===== TEAM DATA FOR THE SIDEBARS =====
         $myTeam = $isP1 ? $this->player1Team : $this->player2Team;
         $oppTeam = $isP1 ? $this->player2Team : $this->player1Team;
         
@@ -227,7 +215,7 @@ class TeamCombat extends MultiCombat {
     }
     
     /**
-     * Sérialiser une équipe pour le client (avec HP actuels)
+     * Serialise a team for the client (with current HP)
      */
     private function serializeTeamForClient(array $team, array $originalHeroesData): array {
         $result = [];
@@ -249,16 +237,16 @@ class TeamCombat extends MultiCombat {
     }
 
     /**
-     * Vérifier et marquer les switches obligatoires après mort
+     * Check for and flag forced switches after a death
      */
     public function checkAndMarkForcedSwitches(): void {
-        // Vérifier si le héros actif du joueur 1 est mort
+        // Is player 1's active hero dead?
         if ($this->player1Team[$this->currentPlayer1Index]->isDead()) {
             $this->player1NeedsForcedSwitch = true;
             $this->logs[] = "💀 " . $this->player1Team[$this->currentPlayer1Index]->getName() . " est mort! Choisissez un remplaçant.";
         }
         
-        // Vérifier si le héros actif du joueur 2 est mort
+        // Is player 2's active hero dead?
         if ($this->player2Team[$this->currentPlayer2Index]->isDead()) {
             $this->player2NeedsForcedSwitch = true;
             $this->logs[] = "💀 " . $this->player2Team[$this->currentPlayer2Index]->getName() . " est mort! Choisissez un remplaçant.";
@@ -266,8 +254,8 @@ class TeamCombat extends MultiCombat {
     }
 
     /**
-     * Effectuer un switch obligatoire (après mort)
-     * Retourne true si le switch a réussi, false sinon
+     * Perform a forced switch (after a death)
+     * Returns true if the switch succeeded
      */
     public function performForcedSwitch(int $playerNum, int $targetIndex): bool {
         if ($playerNum !== 1 && $playerNum !== 2) return false;
@@ -276,12 +264,12 @@ class TeamCombat extends MultiCombat {
         $team = $playerNum === 1 ? $this->player1Team : $this->player2Team;
         $newHero = $team[$targetIndex];
         
-        // Vérifier que le héros n'est pas mort
+        // The target hero must be alive
         if ($newHero->isDead()) {
             return false;
         }
         
-        // Effectuer le switch
+        // Perform the switch
         if ($playerNum === 1) {
             $this->switchHeroTeam1($targetIndex);
             $this->player1NeedsForcedSwitch = false;
@@ -290,26 +278,26 @@ class TeamCombat extends MultiCombat {
             $this->player2NeedsForcedSwitch = false;
         }
         
-        // Log du switch obligatoire
+        // Log the forced switch
         $this->logs[] = "🔄 " . $newHero->getName() . " remplace le héros tombé!";
         
         return true;
     }
 
     // ============================================
-    // RÉSOLUTION DU TOUR (override pour switch prioritaire)
+    // TURN RESOLUTION (override so switches go first)
     // ============================================
 
     /**
-     * Override resolveMultiTurn pour que les switchs soient exécutés EN PREMIER
-     * avant toutes les autres actions, indépendamment de la vitesse.
+     * Override resolveMultiTurn so switches run FIRST,
+     * before every other action, regardless of speed.
      */
     public function resolveMultiTurn($p1ActionKey, $p2ActionKey) {
         $this->turnActions = [];
         $this->captureInitialStates();
         $this->logs[] = "--- Tour " . $this->turn . " ---";
 
-        // === HOOKS onTurnStart pour les blessings ===
+        // === onTurnStart blessing hooks ===
         foreach ($this->player->getBlessings() as $blessing) {
             $blessing->onTurnStart($this->player, $this);
         }
@@ -317,8 +305,8 @@ class TeamCombat extends MultiCombat {
             $blessing->onTurnStart($this->enemy, $this);
         }
 
-        // ===== PHASE SWITCH (PRIORITAIRE) =====
-        // Les switchs sont toujours exécutés en premier
+        // ===== SWITCH PHASE (PRIORITY) =====
+        // Switches always run first
         $p1IsSwitch = strpos($p1ActionKey, 'switch:') === 0;
         $p2IsSwitch = strpos($p2ActionKey, 'switch:') === 0;
 
@@ -338,17 +326,17 @@ class TeamCombat extends MultiCombat {
             }
         }
 
-        // Si les deux ont switché, passer le tour sans actions de combat
+        // If both players switched, end the turn without combat actions
         if ($p1IsSwitch && $p2IsSwitch) {
             $this->turn++;
             return;
         }
 
-        // Déterminer les actions non-switch
-        $p1FinalAction = $p1IsSwitch ? 'attack' : $p1ActionKey; // Si switch déjà fait, attaque par défaut
+        // Determine the non-switch actions
+        $p1FinalAction = $p1IsSwitch ? 'attack' : $p1ActionKey; // Switch already done: default to attack
         $p2FinalAction = $p2IsSwitch ? 'attack' : $p2ActionKey;
 
-        // ===== PHASES EFFETS (Identique à Combat) =====
+        // ===== EFFECT PHASES (same as Combat) =====
         if ($this->turn > 1) {
             $first = $this->player;
             $second = $this->enemy;
@@ -366,8 +354,8 @@ class TeamCombat extends MultiCombat {
             $this->processBuffsFor($second);
         }
 
-        // ===== PHASE ACTIONS DE COMBAT =====
-        // Déterminer l'ordre par vitesse
+        // ===== COMBAT ACTION PHASE =====
+        // Order by speed
         [$first, $second] = $this->getOrderedFighters();
         $playerIsFirst = ($first === $this->player);
 
@@ -390,33 +378,33 @@ class TeamCombat extends MultiCombat {
     }
 
     // ============================================
-    // ACTIONS DE COMBAT
+    // COMBAT ACTIONS
     // ============================================
 
     /**
-     * Exécuter une action de combat (incluant le switch de héros)
+     * Execute a combat action (including hero switches)
      * 
      * @param string $action 'attack', 'spell', 'defend', 'switch', etc.
-     * @param mixed $params Paramètres additionnels (ex: index pour switch)
+     * @param mixed $params Extra parameters (e.g. index for a switch)
      */
     public function executeAction(string $action, mixed $params = null): void {
-        // Si c'est une action de switch, la gérer spécifiquement
+        // Switch actions are handled separately
         if ($action === 'switch') {
             $this->executeSwitchAction($params);
         } else {
-            // Sinon, exécuter l'action normale via le parent
+            // Anything else goes through the parent
             parent::executeAction($action, $params);
         }
     }
 
     /**
-     * Exécuter une action de switch vers un autre héros
+     * Switch to another hero
      * 
-     * @param int $targetIndex Index du héros cible (0-4)
-     * @param Personnage|null $actor Acteur du switch si disponible
+     * @param int $targetIndex Target hero index (0-4)
+     * @param Personnage|null $actor Switching actor, if known
      */
     private function executeSwitchAction(int $targetIndex, ?Personnage $actor = null): void {
-        // Déterminer quel joueur fait le switch (basé sur l'acteur si possible)
+        // Work out which player is switching (from the actor when possible)
         $isPlayer1 = null;
         if ($actor !== null) {
             if (in_array($actor, $this->player1Team, true)) {
@@ -425,12 +413,12 @@ class TeamCombat extends MultiCombat {
                 $isPlayer1 = false;
             }
         }
-        // Fallback: utiliser la parité du tour si l'acteur n'est pas trouvé
+        // Fallback: use turn parity when the actor is not found
         if ($isPlayer1 === null) {
-            $isPlayer1 = $this->turn % 2 === 1; // Tours impairs = P1, pairs = P2
+            $isPlayer1 = $this->turn % 2 === 1; // Odd turns = P1, even = P2
         }
 
-        // Récupérer le héros courant et vérifier si l'index est valide
+        // Get the current hero and validate the index
         $team = $isPlayer1 ? $this->player1Team : $this->player2Team;
         $currentIndex = $isPlayer1 ? $this->currentPlayer1Index : $this->currentPlayer2Index;
 
@@ -447,20 +435,20 @@ class TeamCombat extends MultiCombat {
 
         $newHero = $team[$targetIndex];
 
-        // Vérifier que le héros n'est pas mort
+        // The target hero must be alive
         if ($newHero->isDead()) {
             $this->logs[] = "❌ " . $newHero->getName() . " est mort";
             return;
         }
 
-        // Effectuer le switch
+        // Perform the switch
         if ($isPlayer1) {
             $this->switchHeroTeam1($targetIndex);
         } else {
             $this->switchHeroTeam2($targetIndex);
         }
 
-        // Log du switch
+        // Log the switch
         $this->logs[] = "🔄 " . $newHero->getName() . " entre en combat!";
         $this->switchLogs[] = [
             'turn' => $this->turn,
@@ -471,15 +459,15 @@ class TeamCombat extends MultiCombat {
     }
 
     /**
-     * Override performAction pour gérer les actions de switch (format: "switch:X")
-     * @param Personnage $actor L'acteur effectuant l'action
-     * @param Personnage $target La cible (peut être null pour le switch)
-     * @param string $actionKey La clé d'action (ex: "attack", "switch:3")
+     * Override performAction to handle switch actions (format: "switch:X")
+     * @param Personnage $actor The acting character
+     * @param Personnage $target The target (may be null for a switch)
+     * @param string $actionKey The action key (e.g. "attack", "switch:3")
      */
     protected function performAction(Personnage $actor, Personnage $target, string $actionKey): void {
-        // Vérifier si c'est un action de switch
+        // Is this a switch action?
         if (strpos($actionKey, 'switch:') === 0) {
-            // Parser le format "switch:X" pour extraire l'index
+            // Parse "switch:X" to extract the index
             $parts = explode(':', $actionKey);
             if (count($parts) === 2 && is_numeric($parts[1])) {
                 $targetIndex = (int)$parts[1];
@@ -491,54 +479,54 @@ class TeamCombat extends MultiCombat {
             }
         }
         
-        // Pour toutes les autres actions, utiliser la logique parent
+        // Every other action uses the parent logic
         parent::performAction($actor, $target, $actionKey);
     }
 
     /**
-     * Switcher le héros pour l'équipe 1
+     * Switch team 1's hero
      */
     private function switchHeroTeam1(int $targetIndex): void {
-        // Mettre à jour le joueur courant
+        // Update the current player
         $this->player = $this->player1Team[$targetIndex];
         $this->currentPlayer1Index = $targetIndex;
 
-        // Mettre à jour les références pour les passifs
+        // Update opponent references for passives
         $this->player->setCurrentOpponent($this->enemy);
     }
 
     /**
-     * Switcher le héros pour l'équipe 2
+     * Switch team 2's hero
      */
     private function switchHeroTeam2(int $targetIndex): void {
-        // Mettre à jour l'ennemi courant
+        // Update the current enemy
         $this->enemy = $this->player2Team[$targetIndex];
         $this->currentPlayer2Index = $targetIndex;
 
-        // Mettre à jour les références pour les passifs
+        // Update opponent references for passives
         $this->enemy->setCurrentOpponent($this->player);
     }
 
     // ============================================
-    // GETTERS POUR LES ÉQUIPES
+    // TEAM GETTERS
     // ============================================
 
     /**
-     * Récupérer l'équipe complète du joueur 1
+     * Player 1's full team
      */
     public function getPlayer1Team(): array {
         return $this->player1Team;
     }
 
     /**
-     * Récupérer l'équipe complète du joueur 2
+     * Player 2's full team
      */
     public function getPlayer2Team(): array {
         return $this->player2Team;
     }
 
     /**
-     * Récupérer les indices actuels des héros
+     * Current hero indexes
      */
     public function getCurrentIndices(): array {
         return [
@@ -548,21 +536,21 @@ class TeamCombat extends MultiCombat {
     }
     
     /**
-     * Récupérer l'index actuel du joueur 1
+     * Player 1's current index
      */
     public function getCurrentPlayer1Index(): int {
         return $this->currentPlayer1Index;
     }
     
     /**
-     * Récupérer l'index actuel du joueur 2
+     * Player 2's current index
      */
     public function getCurrentPlayer2Index(): int {
         return $this->currentPlayer2Index;
     }
 
     /**
-     * Récupérer un héros par équipe et index
+     * Get a hero by team and index
      */
     public function getHeroByTeamAndIndex(int $teamNum, int $index): ?Personnage {
         if ($teamNum === 1 && isset($this->player1Team[$index])) {
@@ -574,13 +562,13 @@ class TeamCombat extends MultiCombat {
     }
 
     // ============================================
-    // CAPTURE D'ÉTAT (pour sauvegarde BD)
+    // STATE CAPTURE (for DB persistence)
     // ============================================
 
     /**
-     * Capturer l'état complet d'une équipe pour sauvegarde
+     * Capture a team's full state for persistence
      * 
-     * Retourne les infos de tous les héros (HP, buffs, debuffs, etc)
+     * Returns every hero's info (HP, buffs, debuffs, etc.)
      */
     public function captureTeamState(int $teamNum): array {
         $team = $teamNum === 1 ? $this->player1Team : $this->player2Team;
@@ -605,25 +593,23 @@ class TeamCombat extends MultiCombat {
     }
 
     /**
-     * Capturer les buffs d'un héros
+     * Capture a hero's buffs
      */
     private function captureBuffs(Personnage $hero): array {
-        // Accès via reflection ou getter dépendant de l'implémentation
-        // Placeholder - adapter selon la structure réelle de Personnage
+        // Placeholder: buffs are not captured yet
         return [];
     }
 
     /**
-     * Capturer les debuffs d'un héros
+     * Capture a hero's debuffs
      */
     private function captureDebuffs(Personnage $hero): array {
-        // Accès via reflection ou getter dépendant de l'implémentation
-        // Placeholder - adapter selon la structure réelle de Personnage
+        // Placeholder: debuffs are not captured yet
         return [];
     }
 
     /**
-     * Capturer l'état complet du combat
+     * Capture the full combat state
      */
     public function getCombatState(): array {
         return [
@@ -637,11 +623,11 @@ class TeamCombat extends MultiCombat {
     }
 
     // ============================================
-    // VÉRIFICATIONS
+    // CHECKS
     // ============================================
 
     /**
-     * Vérifier si une équipe a au moins un héros vivant
+     * Does the team have at least one hero alive?
      */
     public function isTeamAlive(int $teamNum): bool {
         $team = $teamNum === 1 ? $this->player1Team : $this->player2Team;
@@ -650,7 +636,7 @@ class TeamCombat extends MultiCombat {
     }
 
     /**
-     * Obtenir le nombre de héros vivants dans une équipe
+     * Number of living heroes in a team
      */
     public function countAliveHeroes(int $teamNum): int {
         $team = $teamNum === 1 ? $this->player1Team : $this->player2Team;
@@ -659,7 +645,7 @@ class TeamCombat extends MultiCombat {
     }
 
     /**
-     * Obtenir la liste des héros disponibles pour switch (vivants et pas actuels)
+     * Heroes available for a switch (alive and not active)
      */
     public function getAvailableSwitchTargets(int $teamNum): array {
         $team = $teamNum === 1 ? $this->player1Team : $this->player2Team;
@@ -682,7 +668,7 @@ class TeamCombat extends MultiCombat {
     }
 
     /**
-     * Vérifier si le combat est terminé (une équipe entière est morte)
+     * Is the combat over (a whole team is dead)?
      */
     public function checkTeamElimination(): bool {
         if (!$this->isTeamAlive(1)) {
@@ -707,20 +693,20 @@ class TeamCombat extends MultiCombat {
     // ============================================
 
     /**
-     * Override checkDeath pour gérer le switch forcé en 5v5
-     * Ne termine le combat que si toute l'équipe est morte
+     * Override checkDeath to handle forced switches in 5v5.
+     * Only ends the combat once the whole team is dead.
      */
     protected function checkDeath(Personnage $character): bool {
         if (!$character->isDead()) {
             return false;
         }
 
-        // Déterminer quelle équipe perd ce héros
+        // Which team lost this hero?
         $isTeam1 = in_array($character, $this->player1Team, true);
         $teamNum = $isTeam1 ? 1 : 2;
         $team = $isTeam1 ? $this->player1Team : $this->player2Team;
 
-        // Ajouter action de mort pour animation
+        // Add a death action for the animation
         $isPlayer = ($character === $this->player);
         $this->turnActions[] = [
             'phase' => 'death',
@@ -733,7 +719,7 @@ class TeamCombat extends MultiCombat {
 
         $this->logs[] = "💀 " . $character->getName() . " est tombé au combat!";
 
-        // Vérifier si l'équipe entière est éliminée
+        // Is the whole team eliminated?
         if (!$this->isTeamAlive($teamNum)) {
             $this->isFinished = true;
             $this->winner = $isTeam1 ? $this->player2Team[0] : $this->player1Team[0];
@@ -741,7 +727,7 @@ class TeamCombat extends MultiCombat {
             return true;
         }
 
-        // Sinon, marquer le forced switch nécessaire
+        // Otherwise flag the forced switch
         if ($isTeam1) {
             $this->player1NeedsForcedSwitch = true;
             $this->logs[] = "🔄 Équipe 1 doit choisir un remplaçant!";
@@ -750,24 +736,24 @@ class TeamCombat extends MultiCombat {
             $this->logs[] = "🔄 Équipe 2 doit choisir un remplaçant!";
         }
 
-        // Retourner true pour stopper le tour actuel (le joueur doit switch)
+        // Return true to stop the current turn (the player must switch)
         return true;
     }
 
     /**
-     * Override isOver pour vérifier si une équipe entière est éliminée
+     * Override isOver: checks whether a whole team is eliminated
      */
     public function isOver(): bool {
         if ($this->isFinished) {
             return true;
         }
         
-        // Le combat n'est terminé que si une équipe ENTIÈRE est morte
+        // The combat only ends once an ENTIRE team is dead
         return !$this->isTeamAlive(1) || !$this->isTeamAlive(2);
     }
 
     /**
-     * Override getWinner pour retourner le bon gagnant en 5v5
+     * Override getWinner to return the right winner in 5v5
      */
     public function getWinner(): ?Personnage {
         if ($this->winner) {

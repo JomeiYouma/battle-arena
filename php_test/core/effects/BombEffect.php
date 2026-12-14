@@ -1,5 +1,5 @@
 <?php
-/** BOMBEFFECT - Explosion différée */
+/** BOMBEFFECT - Delayed explosion */
 
 class BombEffect extends StatusEffect {
     private int $explosionDamage;

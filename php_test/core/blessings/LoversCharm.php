@@ -1,5 +1,5 @@
 <?php
-/** LOVERSCHARM - Bénédiction Charmes Amoureux */
+/** LOVERSCHARM - "Charmes Amoureux" blessing */
 
 require_once __DIR__ . '/../Blessing.php';
 require_once __DIR__ . '/../effects/ParalysisEffect.php';

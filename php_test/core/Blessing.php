@@ -1,5 +1,5 @@
 <?php
-/** BLESSING - Classe abstraite pour les bénédictions */
+/** BLESSING - Abstract base class for blessings */
 
 abstract class Blessing {
     protected string $id;
@@ -21,20 +21,20 @@ abstract class Blessing {
 
     // --- HOOKS ---
 
-    /** Retourne les actions supplémentaires de la bénédiction */
+    /** Extra actions granted by the blessing */
     public function getExtraActions(): array {
         return [];
     }
 
     /**
-     * Exécute une action spéciale de la bénédiction
-     * @param string $actionKey Clé de l'action
-     * @param Personnage $actor Personnage qui lance
-     * @param ?Personnage $target Cible optionnelle
-     * @return string Message de résultat
+     * Execute one of the blessing's special actions
+     * @param string $actionKey Action key
+     * @param Personnage $actor Acting character
+     * @param ?Personnage $target Optional target
+     * @return string Result message
      */
     public function executeAction(string $actionKey, Personnage $actor, ?Personnage $target = null): string {
-        // À implémenter dans les classes enfant
+        // Implemented by subclasses
         return "L'action " . $actionKey . " n'est pas implémentée.";
     }
 

@@ -1,5 +1,5 @@
 <?php
-/** AUTOCOMBAT - Combats automatiques IA vs IA pour simulation */
+/** AUTOCOMBAT - Automatic AI vs AI fights for the simulator */
 
 class AutoCombat {
     private Personnage $fighter1;
@@ -13,7 +13,7 @@ class AutoCombat {
         $this->fighter1 = $fighter1;
         $this->fighter2 = $fighter2;
         
-        // Établir la référence croisée pour les passifs qui réagissent aux actions adverses
+        // Cross-reference opponents so passives can react to enemy actions
         $fighter1->setCurrentOpponent($fighter2);
         $fighter2->setCurrentOpponent($fighter1);
     }
@@ -62,7 +62,7 @@ class AutoCombat {
             $available = ['attack' => $actions['attack']];
         }
 
-        // IA : heal si PV < 30%
+        // AI: heal below 30% HP
         $healthPct = $actor->getPv() / $actor->getBasePv();
         if ($healthPct < 0.3 && isset($available['heal'])) {
             $selectedKey = 'heal';

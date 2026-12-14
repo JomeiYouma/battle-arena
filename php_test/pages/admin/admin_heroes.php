@@ -2,12 +2,12 @@
 require_once 'admin_helper.php';
 requireAdmin();
 
-// HeroManager et Hero sont chargés par l'autoloader
+// HeroManager and Hero come from the autoloader
 $manager = new HeroManager();
 $message = "";
 $error = "";
 
-// Traitement des actions
+// Handle actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if (isset($_POST['action'])) {
@@ -56,20 +56,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$heroes = $manager->getAll(true); // Récupérer TOUS les héros (actifs et inactifs)
+$heroes = $manager->getAll(true); // ALL heroes (active and inactive)
 $heroToEdit = null;
 
 if (isset($_GET['edit'])) {
     $heroToEdit = $manager->get((int)$_GET['edit']);
 }
 
-// Classes disponibles (depuis le dossier heroes/)
+// Available classes (from the heroes/ folder)
 $availableClasses = [
     'Pyromane', 'Guerrier', 'Guerisseur', 'Aquatique', 
     'Barbare', 'Brute', 'Necromancien', 'Electrique'
 ];
 
-// Configuration du header
+// Header settings
 $pageTitle = 'Administration des Héros - Horus Battle Arena';
 $extraCss = ['account', 'admin'];
 $showUserBadge = true;

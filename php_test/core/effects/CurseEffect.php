@@ -1,5 +1,5 @@
 <?php
-/** CURSEEFFECT - Malédiction (dégâts/tour) */
+/** CURSEEFFECT - Curse (damage per turn) */
 
 class CurseEffect extends StatusEffect {
     private int $damageAmount;

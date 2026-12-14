@@ -1,5 +1,5 @@
 <?php
-/** BRUTE - Colosse lent et dévastateur */
+/** BRUTE - Slow, devastating colossus */
 
 class Brute extends Personnage {
     
@@ -42,7 +42,7 @@ class Brute extends Personnage {
             ]
         ];
         
-        // Bombe finale disponible seulement si PV <= 20%
+        // Bombe finale is only available at HP <= 20%
         $healthPct = $this->pv / $this->basePv;
         if ($healthPct <= 0.20 && (!isset($this->pp['deathbomb']) || $this->pp['deathbomb']['current'] > 0)) {
             $actions['deathbomb'] = [
@@ -58,7 +58,7 @@ class Brute extends Personnage {
         return $actions;
     }
 
-    // Coup écrasant - Ignore 30% DEF
+    // Coup écrasant - ignores 30% DEF
     public function attack(Personnage $target): string {
         $effectiveDef = (int) ($target->getDef() * 0.7);
         $damage = $this->randomDamage(max(1, $this->getAtk() - $effectiveDef), 4);
@@ -68,7 +68,7 @@ class Brute extends Personnage {
             : "coup écrasant ! $damage dégâts";
     }
 
-    // Charge brutale - x1.5 dégâts, -15 PV
+    // Charge brutale - x1.5 damage, -15 HP
     public function charge(Personnage $target): string {
         $this->setPv($this->pv - 15);
         $baseDamage = max(1, (int)($this->getAtk() * 1.5) - $target->getDef());
@@ -79,7 +79,7 @@ class Brute extends Personnage {
             : "CHARGE ! $damage dég (-15 PV)";
     }
 
-    // Piétinement - Dégâts + ralentissement
+    // Piétinement - damage + slow
     public function stomp(Personnage $target): string {
         $damage = $this->randomDamage(max(1, $this->getAtk() - $target->getDef()), 3);
         $target->receiveDamage($damage, $this);
@@ -91,7 +91,7 @@ class Brute extends Personnage {
 
     // Armure d'os - +10 DEF
     public function boneArmor(): string {
-        // Vérifier s'il y a déjà un DefenseBoostEffect actif
+        // Is a DefenseBoostEffect already active?
         foreach ($this->statusEffects as $effect) {
             if ($effect instanceof DefenseBoostEffect) {
                 return "armure déjà active !";
@@ -101,7 +101,7 @@ class Brute extends Personnage {
         return "renforce ses os ! +10 DEF";
     }
 
-    // Bombe finale - Dégâts différés au tour suivant (60% PV max)
+    // Bombe finale - damage delayed to next turn (60% of max HP)
     public function deathBomb(Personnage $target): string {
         $damage = (int)($this->basePv * 0.6);
         $target->addStatusEffect(new BombEffect(1, $damage), $this);

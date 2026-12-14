@@ -1,5 +1,5 @@
 <?php
-/** SPEEDMODEFFECT - Modification de vitesse temporaire */
+/** SPEEDMODEFFECT - Temporary speed change */
 
 class SpeedModEffect extends StatusEffect {
     private int $amount;

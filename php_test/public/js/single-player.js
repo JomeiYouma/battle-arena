@@ -1,6 +1,6 @@
 /**
  * SINGLE PLAYER COMBAT
- * Gestion du combat solo contre l'IA
+ * Solo combat against the AI
  */
 
 // Track previous stats for animation
@@ -18,11 +18,11 @@ function createStatSpan(label, value, prevValue, instant) {
     return `<span class="stat-value ${animClass}">${value} ${label}</span>`;
 }
 
-// Fonctions de mise à jour de l'UI
+// UI update helpers
 function updateStats(states, instant = false) {
     if (!states) return;
     
-    // Mise à jour Hero
+    // Hero
     const heroPvBar = document.getElementById('heroPvBar');
     const heroStats = document.getElementById('heroStats');
     if (heroPvBar && states.player) {
@@ -42,7 +42,7 @@ function updateStats(states, instant = false) {
         previousStats.player = { ...states.player };
     }
     
-    // Mise à jour Enemy
+    // Enemy
     const enemyPvBar = document.getElementById('enemyPvBar');
     const enemyStats = document.getElementById('enemyStats');
     if (enemyPvBar && states.enemy) {
@@ -63,7 +63,7 @@ function updateStats(states, instant = false) {
     }
 }
 
-// Configuration pour le système d'animations partagé
+// Settings for the shared animation system
 let isPlayingAnimations = false;
 const combatAnimConfig = {
     isMyAction: (actor) => actor === 'player',
@@ -80,7 +80,7 @@ const combatAnimConfig = {
 };
 
 /**
- * Afficher la section game over
+ * Show the game over section
  */
 function showGameOver() {
     const gameOver = document.getElementById('gameOverSection');
@@ -94,7 +94,7 @@ function showGameOver() {
 }
 
 /**
- * Scroller les logs vers le bas
+ * Scroll the log to the bottom
  */
 function scrollLogsToBottom() {
     const logBox = document.getElementById('logBox');
@@ -104,17 +104,17 @@ function scrollLogsToBottom() {
 }
 
 /**
- * Initialiser le combat solo avec les données du serveur
- * @param {Object} config - Configuration du combat
- * @param {Array} config.turnActions - Actions du tour à animer
- * @param {Object} config.initialStates - États initiaux des combattants
- * @param {string} config.heroName - Nom du héros
- * @param {string} config.enemyName - Nom de l'ennemi
+ * Initialise solo combat with server data
+ * @param {Object} config - Combat settings
+ * @param {Array} config.turnActions - Turn actions to animate
+ * @param {Object} config.initialStates - Fighters' initial states
+ * @param {string} config.heroName - Hero name
+ * @param {string} config.enemyName - Enemy name
  */
 function initSinglePlayerCombat(config) {
     const { turnActions, initialStates, heroName, enemyName } = config;
     
-    // Wrapper pour intégrer avec le reste du code single_player
+    // Wrapper matching the rest of the single player code
     async function playTurnAnimationsWrapper() {
         if (!turnActions || turnActions.length === 0) {
             showGameOver();
@@ -124,15 +124,15 @@ function initSinglePlayerCombat(config) {
         showGameOver();
     }
 
-    // Appliquer les états initiaux IMMÉDIATEMENT sans transition
+    // Apply initial states IMMEDIATELY, without transition
     if (initialStates && Object.keys(initialStates).length > 0) {
         updateStats(initialStates, true);
     }
 
-    // Scroller immédiatement (avant les animations)
+    // Scroll right away (before the animations)
     scrollLogsToBottom();
 
-    // Lancer les animations au chargement puis scroller les logs
+    // Play the animations on load, then scroll the log
     window.addEventListener('load', async () => {
         await playTurnAnimationsWrapper();
         scrollLogsToBottom();

@@ -1,9 +1,9 @@
 <?php
-/** VUE: Multiplayer 5v5 Selection - Sélection équipe + Queue 5v5 */
+/** VIEW: Multiplayer 5v5 selection - team picker + 5v5 queue */
 ?>
 
 <div class="multi-container">
-    <!-- ÉCRAN 1: SÉLECTION D'UNE ÉQUIPE -->
+    <!-- SCREEN 1: TEAM SELECTION -->
     <div id="selectionScreen">
         <div class="selection-header">
             <h2>SÉLECTIONNEZ VOTRE ÉQUIPE 5v5</h2>
@@ -56,7 +56,7 @@
                         </div>
                         
                         <?php 
-                        // Encoder les données en JSON puis échapper pour HTML
+                        // JSON-encode, then escape for HTML
                         $teamNameJson = json_encode($team->team_name);
                         $membersJson = json_encode($members);
                         ?>
@@ -69,14 +69,14 @@
         <?php endif; ?>
     </div>
 
-    <!-- ÉCRAN 2: QUEUE / MATCHMAKING -->
+    <!-- SCREEN 2: QUEUE / MATCHMAKING -->
     <div id="queueScreen" style="display:none;">
         <div class="queue-box">
             <h2>RECHERCHE D'ADVERSAIRE...</h2>
             <div class="queue-spinner"></div>
             
             <div class="queue-team-preview" id="queueTeamPreview">
-                <!-- Prévisualisé par JS -->
+                <!-- Filled in by JS -->
             </div>
             
             <div class="queue-timer">
@@ -86,7 +86,6 @@
                 <div class="queue-progress-bar" id="queueProgressBar"></div>
             </div>
             
-            <!-- Bouton annuler déplacé avant le hint pour être plus proche du haut -->
             <button id="cancelQueue" class="btn-cancel">Annuler la recherche</button>
             
             <p class="queue-hint">Match contre un joueur réel, ou un bot si aucun adversaire trouvé après 30s</p>
@@ -94,10 +93,10 @@
     </div>
 </div>
 
-<!-- JavaScript externe pour la sélection 5v5 -->
+<!-- 5v5 selection script -->
 <script src="<?php echo View::asset('js/multiplayer-5v5-selection.js'); ?>"></script>
 <script>
-// Initialiser avec les paramètres PHP
+// Initialise with PHP-provided settings
 init5v5Selection(
     '<?php echo View::asset(""); ?>',
     '<?php echo htmlspecialchars($username ?? 'Joueur'); ?>',

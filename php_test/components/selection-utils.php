@@ -1,5 +1,5 @@
 <?php
-/** SELECTION-UTILS - Fonctions pour charger héros et bénédictions */
+/** SELECTION-UTILS - Helpers to load heroes and blessings */
 
 if (!defined('BASE_PATH')) {
     require_once __DIR__ . '/../includes/autoload.php';
@@ -9,23 +9,23 @@ function getHeroesList() {
     static $heroesCache = null;
     if ($heroesCache !== null) return $heroesCache;
     
-    // Forcer l'utilisation de la BDD, pas de fallback JSON
+    // Database only, no JSON fallback
     try {
-        // HeroManager et Hero sont chargés par l'autoloader
+        // HeroManager and Hero come from the autoloader
         $manager = new HeroManager();
         $heroModels = $manager->getAll();
         
-        // Convertir les modèles Hero en tableaux pour compatibilité
+        // Convert Hero models to arrays for the legacy format
         $heroesCache = array_map(function($hero) {
             return $hero->toArray();
         }, $heroModels);
         
         if (empty($heroesCache)) {
-            throw new Exception("Aucun héros trouvé en BDD");
+            throw new Exception("No heroes found in the database");
         }
     } catch (Exception $e) {
-        error_log("ERREUR CRITIQUE: Impossible de charger les héros depuis la BDD: " . $e->getMessage());
-        throw $e;  // Lancer l'exception plutôt que fallback
+        error_log("CRITICAL: could not load heroes from the database: " . $e->getMessage());
+        throw $e;  // Rethrow rather than fall back
     }
     
     return $heroesCache;
@@ -38,7 +38,7 @@ function getBlessingsList() {
     $blessingsCache = [];
     $blessingsDir = CORE_PATH . '/blessings';
     
-    // Mapping des noms de fichiers vers les images (peut être personnalisé)
+    // Map class names to images
     $imageMapping = [
         'WheelOfFortune' => 'wheel.png',
         'LoversCharm' => 'lovers.png',
@@ -50,17 +50,16 @@ function getBlessingsList() {
         'HangedMan' => 'hanged.png'
     ];
     
-    // Scanner tous les fichiers PHP dans le dossier blessings
+    // Scan every PHP file in the blessings folder
     $files = glob($blessingsDir . '/*.php');
     
     foreach ($files as $file) {
         $className = basename($file, '.php');
         
         try {
-            // Inclure le fichier de la classe
             require_once $file;
             
-            // Instancier la bénédiction pour récupérer ses informations
+            // Instantiate the blessing to read its details
             if (class_exists($className)) {
                 $blessing = new $className();
                 
@@ -73,8 +72,8 @@ function getBlessingsList() {
                 ];
             }
         } catch (Exception $e) {
-            // Ignorer les blessings qui ne peuvent pas être chargées
-            error_log("Impossible de charger la bénédiction $className: " . $e->getMessage());
+            // Skip blessings that fail to load
+            error_log("Could not load blessing $className: " . $e->getMessage());
         }
     }
     
@@ -82,9 +81,9 @@ function getBlessingsList() {
 }
 
 /**
- * Charge les actions d'un héros
- * @param array $heroData Données du héro (id, type, pv, atk, name, def, speed)
- * @return array Actions disponibles
+ * Load a hero's actions
+ * @param array $heroData Hero data (id, type, pv, atk, name, def, speed)
+ * @return array Available actions
  */
 function getHeroActions($heroData) {
     try {
@@ -103,9 +102,9 @@ function getHeroActions($heroData) {
 }
 
 /**
- * Charge les actions d'une bénédiction
- * @param string $blessingId ID de la bénédiction
- * @return array Actions extra de la bénédiction
+ * Load a blessing's actions
+ * @param string $blessingId Blessing ID
+ * @return array Extra actions granted by the blessing
  */
 function getBlessingActions($blessingId) {
     try {

@@ -1,5 +1,5 @@
 <?php
-/** HERO - Modèle de données héros (BDD) */
+/** HERO - Hero data model (database) */
 
 class Hero {
     private ?int $id = null;
@@ -68,9 +68,9 @@ class Hero {
     }
     
     /**
-     * Convertit en tableau pour JSON/affichage (compatibilité avec l'ancien système)
-     * Les images sont retournées telles quelles depuis la BDD (ex: media/heroes/fire_skol.png)
-     * Note: p2 retourne toujours p1 - le flip CSS (.enemy-img) gère le mirroring
+     * Convert to an array for JSON/display (legacy format)
+     * Image paths are returned as stored in the database (e.g. media/heroes/fire_skol.png)
+     * Note: p2 always returns p1 - the CSS flip (.enemy-img) mirrors it
      */
     public function toArray(): array {
         return [

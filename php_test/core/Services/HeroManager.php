@@ -1,5 +1,5 @@
 <?php
-/** HEROMANAGER - CRUD sur les héros (Pattern Repository) */
+/** HEROMANAGER - Hero CRUD (repository pattern) */
 
 require_once __DIR__ . '/../Models/Hero.php';
 require_once __DIR__ . '/../Database.php';
@@ -29,7 +29,7 @@ class HeroManager {
     }
     
     /**
-     * Récupère un héros par son ID de BDD
+     * Get a hero by database ID
      */
     public function get(int $id): ?Hero {
         $stmt = $this->db->prepare("SELECT * FROM heroes WHERE id = :id");
@@ -40,7 +40,7 @@ class HeroManager {
     }
     
     /**
-     * Récupère un héros par son hero_id (ex: "brutor")
+     * Get a hero by hero_id (e.g. "brutor")
      */
     public function getByHeroId(string $heroId): ?Hero {
         $stmt = $this->db->prepare("SELECT * FROM heroes WHERE hero_id = :hero_id");
@@ -51,7 +51,7 @@ class HeroManager {
     }
     
     /**
-     * Ajoute un nouveau héros
+     * Add a new hero
      */
     public function add(Hero $hero): bool {
         $stmt = $this->db->prepare("
@@ -75,7 +75,7 @@ class HeroManager {
     }
     
     /**
-     * Met à jour un héros existant
+     * Update an existing hero
      */
     public function update(Hero $hero): bool {
         $stmt = $this->db->prepare("
@@ -111,7 +111,7 @@ class HeroManager {
     }
     
     /**
-     * Supprime un héros (soft delete)
+     * Delete a hero (soft delete)
      */
     public function delete(Hero $hero): bool {
         $hero->setIsActive(false);
@@ -119,7 +119,7 @@ class HeroManager {
     }
     
     /**
-     * Suppression définitive
+     * Permanent delete
      */
     public function hardDelete(int $id): bool {
         $stmt = $this->db->prepare("DELETE FROM heroes WHERE id = :id");
@@ -127,7 +127,7 @@ class HeroManager {
     }
     
     /**
-     * Récupère les héros par type (classe)
+     * Get heroes by type (class)
      * @return Hero[]
      */
     public function getByType(string $type): array {

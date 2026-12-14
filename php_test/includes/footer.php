@@ -1,9 +1,9 @@
 <?php
-/** FOOTER - Template bas de page. Option: $showBackLink */
+/** FOOTER - Page footer template. Option: $showBackLink */
 
 $showBackLink = $showBackLink ?? true;
 
-// Calculer le chemin relatif vers index.php en utilisant getBasePath()
+// Relative path to index.php via getBasePath()
 if (!defined('BASE_PATH')) {
     require_once __DIR__ . '/autoload.php';
 }

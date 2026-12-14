@@ -1,10 +1,10 @@
 /**
  * MULTIPLAYER COMBAT - Main JavaScript
- * Gestion du combat multijoueur (1v1 et 5v5)
+ * Multiplayer combat (1v1 and 5v5)
  */
 
 // ============ CONFIGURATION ============
-// Ces variables sont définies par initMultiplayerCombat()
+// Set by initMultiplayerCombat()
 let MATCH_ID = '';
 let INITIAL_STATE = {};
 let IS_P1 = true;
@@ -27,18 +27,16 @@ let isSwitchModalManuallyOpen = false;
 let actionTimer = null;
 let timeRemaining = 60;
 let isTimerRunning = false;
-const RANDOM_ACTION_THRESHOLD = -999; // Désactivé (valeur impossible à atteindre)
+const RANDOM_ACTION_THRESHOLD = -999; // Disabled (unreachable value)
 
 // Track previous stats for animation
 let prevStatsMulti = { my: null, opp: null };
-const FORFEIT_THRESHOLD = 5; // Forfait à 5 secondes (grâce suffisante)
+const FORFEIT_THRESHOLD = 5; // Forfeit at 5 seconds (enough grace time)
 
 /**
- * Initialiser le module avec les paramètres PHP
+ * Initialise the module with PHP settings
  */
 function initMultiplayerCombat(config) {
-    console.log('initMultiplayerCombat called with config:', config);
-    
     MATCH_ID = config.matchId;
     INITIAL_STATE = config.initialState;
     IS_P1 = config.isP1;
@@ -50,28 +48,22 @@ function initMultiplayerCombat(config) {
     API_BASE_PATH = config.apiBasePath || '/api';
     HOME_URL = config.homeUrl || '/';
     
-    console.log('API_BASE_PATH set to:', API_BASE_PATH);
-    console.log('IS_TEST_UI:', IS_TEST_UI);
-    console.log('INITIAL_STATE:', INITIAL_STATE);
-    
     currentGameState = INITIAL_STATE;
     lastLogCount = INITIAL_STATE.logs ? INITIAL_STATE.logs.length : 0;
     lastTurnProcessed = INITIAL_STATE.turn || 1;
     
-    // Initialiser les sidebars si 5v5
+    // Team sidebars in 5v5
     if (IS_5V5) {
         initializeTeamSidebars();
     }
     
-    // Démarrer le polling si pas en mode test
+    // Start polling unless in test mode
     if (!IS_TEST_UI) {
         updateCombatState();
         pollInterval = setInterval(updateCombatState, 2000);
-    } else {
-        console.log('Test UI mode - polling désactivé');
     }
     
-    // Ajouter le CSS dynamique
+    // Inject dynamic CSS
     addDynamicStyles();
 }
 
@@ -333,14 +325,9 @@ function updateEffectIndicators(effects, containerId) {
 // ============ COMBAT STATE POLLING ============
 
 function updateCombatState() {
-    if (IS_TEST_UI) {
-        console.log('TEST UI MODE - Pas de polling');
-        return;
-    }
+    if (IS_TEST_UI) return;
 
     const pollUrl = API_BASE_PATH + '?action=poll_status&match_id=' + MATCH_ID;
-    console.log('Polling:', pollUrl);
-    
     fetch(pollUrl, {
         credentials: 'same-origin'
     })
@@ -359,8 +346,6 @@ function updateCombatState() {
             }
         })
         .then(data => {
-            console.log('Poll response:', data);
-            
             if (!data) {
                 showErrorMessage('Erreur: réponse vide du serveur');
                 return;
@@ -393,7 +378,6 @@ function updateCombatState() {
                 }
             }
             
-            console.log('Calling updateActionButtons with actions:', data.actions, 'waiting_for_me:', data.waiting_for_me);
             updateLogs(data);
             updateActionButtons(data);
             handleGameState(data);
@@ -514,20 +498,20 @@ function handleGameState(data) {
         closeSwitchModal(true);
         btnContainer.style.display = 'none';
         
-        // Cacher le container d'actions et le timer
+        // Hide the action container and the timer
         if (actionContainer) actionContainer.style.display = 'none';
         const infoPanel = document.getElementById('infoPanel');
         if (infoPanel) infoPanel.style.display = 'none';
         
-        // Cacher le battle log pour remonter le message de victoire
+        // Hide the battle log so the result message moves up
         const battleLog = document.getElementById('battleLog');
         if (battleLog) battleLog.style.display = 'none';
         
-        // Cacher toute la section controls-row
+        // Hide the whole controls-row section
         const controlsRow = document.querySelector('.controls-row');
         if (controlsRow) controlsRow.style.display = 'none';
         
-        // Cacher les sidebars et drawer toggles en 5v5
+        // Hide sidebars and drawer toggles in 5v5
         const sidebar1 = document.getElementById('teamSidebar1');
         const sidebar2 = document.getElementById('teamSidebar2');
         const toggle1 = document.getElementById('drawerToggle1');
@@ -650,8 +634,6 @@ function closeTeamDrawer(teamNum) {
 
 function initializeTeamSidebars() {
     if (!IS_5V5) return;
-    
-    console.log('Initializing team sidebars');
     
     const myTeamData = IS_P1 ? TEAM_DATA_P1 : TEAM_DATA_P2;
     const oppTeamData = IS_P1 ? TEAM_DATA_P2 : TEAM_DATA_P1;
@@ -991,7 +973,7 @@ function updateMyHeroDisplay(heroData) {
     const fighter = document.getElementById('myFighter');
     const imgEl = fighter ? fighter.querySelector('img') : null;
     
-    // Calculer les PV max (utiliser base_pv ou pv si base non disponible)
+    // Max HP (base_pv, or pv when base_pv is missing)
     const maxPv = heroData.base_pv || heroData.max_pv || heroData.pv || 100;
     const currentPv = heroData.pv || maxPv;
     const pvPct = (maxPv > 0) ? (currentPv / maxPv * 100) : 100;

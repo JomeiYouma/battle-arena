@@ -1,8 +1,8 @@
 <?php
-/** VUE: Simulation - Simule des combats pour statistiques d'équilibrage */
+/** VIEW: Simulation - runs fights to produce balancing statistics */
 
 /**
- * Retourne une classe CSS selon le taux de victoire
+ * CSS class for a win rate
  */
 function getBalanceClass(float $winRate): string {
     if ($winRate >= 60) return 'overpowered';
@@ -25,13 +25,13 @@ function getBalanceClass(float $winRate): string {
 
     <div class="simulation-container">
         
-        <!-- ONGLETS -->
+        <!-- TABS -->
         <div class="simulation-tabs">
             <button type="button" class="tab-btn active" data-tab="classic">Simulation Classique</button>
             <button type="button" class="tab-btn" data-tab="blessing">Simulation Bénédictions</button>
         </div>
         
-        <!-- TAB: SIMULATION CLASSIQUE -->
+        <!-- TAB: CLASSIC SIMULATION -->
         <div id="tab-classic" class="tab-content active">
             <form method="POST" class="simulation-form" action="<?= View::url('/game/simulation') ?>">
                 <div class="form-group">
@@ -57,7 +57,7 @@ function getBalanceClass(float $winRate): string {
             </form>
         </div>
         
-        <!-- TAB: SIMULATION BÉNÉDICTIONS -->
+        <!-- TAB: BLESSING SIMULATION -->
         <div id="tab-blessing" class="tab-content">
             <form method="POST" class="simulation-form" action="<?= View::url('/game/simulation') ?>">
                 <h3 class="simulation-section-title">Test d'équilibrage des Bénédictions</h3>
@@ -129,7 +129,7 @@ function getBalanceClass(float $winRate): string {
 
         <?php if ($results): ?>
         
-        <!-- RÉSULTATS -->
+        <!-- RESULTS -->
         <div class="simulation-results">
             <h2>Résultats de la Simulation</h2>
             <p class="results-summary">
@@ -137,11 +137,11 @@ function getBalanceClass(float $winRate): string {
                 (<?php echo $combatsPerMatchup; ?> par matchup)
             </p>
             
-            <!-- SECTION: CLASSEMENT GÉNÉRAL -->
+            <!-- SECTION: OVERALL RANKING -->
             <details class="result-section" open>
                 <summary>Classement Général</summary>
                 
-                <!-- LÉGENDE -->
+                <!-- LEGEND -->
                 <div class="balance-legend">
                     <span class="legend-item overpowered">🔴≥ 60%</span>
                     <span class="legend-item slightly-strong">🟠 55-60%</span>
@@ -150,7 +150,7 @@ function getBalanceClass(float $winRate): string {
                     <span class="legend-item underpowered">🔵≤ 40%</span>
                 </div>
                 
-                <!-- TABLEAU DES RÉSULTATS -->
+                <!-- RESULTS TABLE -->
                 <table class="results-table">
                     <thead>
                         <tr>
@@ -186,7 +186,7 @@ function getBalanceClass(float $winRate): string {
                 </table>
             </details>
             
-            <!-- SECTION: MATRICE DE MATCHUPS -->
+            <!-- SECTION: MATCHUP MATRIX -->
             <details class="result-section">
                 <summary>Matrice des Matchups</summary>
                 <p class="section-subtitle">Taux de victoire du personnage en ligne contre celui en colonne</p>
@@ -232,7 +232,7 @@ function getBalanceClass(float $winRate): string {
         
         <?php if ($blessingResults): ?>
         
-        <!-- RÉSULTATS BÉNÉDICTIONS -->
+        <!-- BLESSING RESULTS -->
         <div class="simulation-results">
             <h2>Résultats Simulation Bénédictions</h2>
             <p class="results-summary">
@@ -240,11 +240,11 @@ function getBalanceClass(float $winRate): string {
                 (<?php echo $combatsPerMatchup; ?> par matchup)
             </p>
             
-            <!-- TABLEAU RÉCAPITULATIF -->
+            <!-- SUMMARY TABLE -->
             <details class="result-section" open>
                 <summary>Tableau Récapitulatif</summary>
                 
-                <!-- LÉGENDE -->
+                <!-- LEGEND -->
                 <div class="balance-legend">
                     <span class="legend-item overpowered">🔴 ≥60%</span>
                     <span class="legend-item slightly-strong">🟠 55-60%</span>
@@ -291,11 +291,11 @@ function getBalanceClass(float $winRate): string {
                 </table>
             </details>
             
-            <!-- PERFORMANCES PAR BÉNÉDICTION -->
+            <!-- PERFORMANCE BY BLESSING -->
             <details class="result-section">
                 <summary>Performances par Bénédiction</summary>
                 <?php
-                // Agréger les stats par bénédiction
+                // Aggregate stats per blessing
                 $blessingStats = [];
                 foreach ($blessingResults as $key => $stat) {
                     $bId = $stat['blessingId'];
@@ -318,7 +318,7 @@ function getBalanceClass(float $winRate): string {
                     $blessingStats[$bId]['heroCount']++;
                 }
                 
-                // Calculer les winrates et trier
+                // Compute win rates and sort
                 foreach ($blessingStats as $bId => &$bs) {
                     $bs['winRate'] = $bs['battles'] > 0 ? round(($bs['wins'] / $bs['battles']) * 100, 1) : 0;
                     $bs['avgTurns'] = $bs['battles'] > 0 ? round($bs['totalTurns'] / $bs['battles'], 1) : 0;
@@ -361,11 +361,11 @@ function getBalanceClass(float $winRate): string {
                 </table>
             </details>
             
-            <!-- PERFORMANCES PAR PERSONNAGE -->
+            <!-- PERFORMANCE BY CHARACTER -->
             <details class="result-section">
                 <summary>Performances par Personnage</summary>
                 <?php
-                // Agréger les stats par personnage
+                // Aggregate stats per character
                 $heroStats = [];
                 foreach ($blessingResults as $key => $stat) {
                     $hId = $stat['heroId'];
@@ -388,7 +388,7 @@ function getBalanceClass(float $winRate): string {
                     $heroStats[$hId]['blessingCount']++;
                 }
                 
-                // Calculer les winrates et trier
+                // Compute win rates and sort
                 foreach ($heroStats as $hId => &$hs) {
                     $hs['winRate'] = $hs['battles'] > 0 ? round(($hs['wins'] / $hs['battles']) * 100, 1) : 0;
                     $hs['avgTurns'] = $hs['battles'] > 0 ? round($hs['totalTurns'] / $hs['battles'], 1) : 0;

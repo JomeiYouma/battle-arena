@@ -1,6 +1,6 @@
 <?php
 /**
- * ACCOUNTCONTROLLER - Gestion du compte utilisateur et statistiques
+ * ACCOUNTCONTROLLER - User account and statistics
  */
 
 class AccountController extends Controller {
@@ -16,7 +16,7 @@ class AccountController extends Controller {
     }
     
     /**
-     * Page principale du compte
+     * Main account page
      */
     public function index(): void {
         $this->requireAuth('/login');
@@ -24,25 +24,24 @@ class AccountController extends Controller {
         $userId = User::getCurrentUserId();
         $username = User::getCurrentUsername();
         
-        // Récupérer toutes les données
         $data = $this->gatherAccountData($userId);
         $data['username'] = $username;
         $data['userId'] = $userId;
         
-        // Configuration page
+        // Page settings
         $data['pageTitle'] = 'Mon Compte - Horus Battle Arena';
         $data['extraCss'] = ['account', 'shared-selection', 'multiplayer'];
         $data['showUserBadge'] = true;
         $data['showMainTitle'] = true;
         
-        // Tab sélectionné après action
+        // Tab to select after an action
         $data['postTabToSelect'] = '';
         
         $this->render('account/index', $data);
     }
     
     /**
-     * Créer une équipe
+     * Create a team
      */
     public function createTeam(): void {
         $this->requireAuth('/login');
@@ -64,7 +63,7 @@ class AccountController extends Controller {
     }
     
     /**
-     * Supprimer une équipe
+     * Delete a team
      */
     public function deleteTeam(): void {
         $this->requireAuth('/login');
@@ -82,7 +81,7 @@ class AccountController extends Controller {
     }
     
     /**
-     * Ajouter un héros à une équipe
+     * Add a hero to a team
      */
     public function addHeroToTeam(): void {
         $this->requireAuth('/login');
@@ -107,7 +106,7 @@ class AccountController extends Controller {
     }
     
     /**
-     * Retirer un héros d'une équipe
+     * Remove a hero from a team
      */
     public function removeHeroFromTeam(): void {
         $this->requireAuth('/login');
@@ -128,16 +127,16 @@ class AccountController extends Controller {
     }
     
     /**
-     * Rassembler toutes les données du compte
+     * Gather all account data
      */
     private function gatherAccountData(int $userId): array {
-        // Statistiques 1v1
+        // 1v1 statistics
         $globalStats = $this->userModel->get1v1GlobalStats($userId);
         $mostPlayed = $this->userModel->getMostPlayedHeroes($userId, 3, null, true);
         $heroStats = $this->userModel->getHeroStats($userId, null, true);
         $recentCombats = $this->userModel->getRecentCombats($userId, 10, null, true);
         
-        // Statistiques 5v5
+        // 5v5 statistics
         $stats5v5 = $this->userModel->get5v5Stats($userId);
         $statsByMode = $this->userModel->getStatsByMode($userId);
         $bestHero5v5 = $this->userModel->getBestHeroByWinrate($userId, '5v5', 2);
@@ -145,14 +144,14 @@ class AccountController extends Controller {
         // Leaderboard
         $leaderboard = $this->userModel->getLeaderboard(20);
         
-        // Noms des héros
+        // Hero names
         $heroesModels = $this->heroManager->getAll(true);
         $heroNames = [];
         foreach ($heroesModels as $hero) {
             $heroNames[$hero->getHeroId()] = $hero->getName();
         }
         
-        // Équipes de l'utilisateur
+        // User's teams
         $userTeams = $this->teamManager->getTeamsByUser($userId);
         
         return [

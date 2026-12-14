@@ -13,7 +13,7 @@
         </form>
     </div>
     
-    <!-- Système de Tabs -->
+    <!-- Tabs -->
     <div class="tabs-navigation">
         <button class="tab-button active" onclick="switchTab('stats')">Statistiques 1v1</button>
         <button class="tab-button" onclick="switchTab('stats5v5')">Statistiques 5v5</button>
@@ -21,7 +21,7 @@
         <button class="tab-button" onclick="switchTab('leaderboard')">🏆 Leaderboard</button>
     </div>
 
-    <!-- TAB 1: Statistiques 1v1 -->
+    <!-- TAB 1: 1v1 statistics -->
     <div id="stats-tab" class="tab-content active">
         <div class="stats-grid">
             <div class="stat-card">
@@ -42,7 +42,7 @@
             </div>
         </div>
         
-        <!-- Personnages les plus joués -->
+        <!-- Most played characters -->
         <div class="section">
             <h2>Personnages les plus joués</h2>
             <?php if (empty($mostPlayed)): ?>
@@ -67,7 +67,7 @@
             <?php endif; ?>
         </div>
         
-        <!-- Historique récent -->
+        <!-- Recent history -->
         <div class="section">
             <h2>Historique récent</h2>
             <?php if (empty($recentCombats)): ?>
@@ -107,7 +107,7 @@
             <?php endif; ?>
         </div>
         
-        <!-- Stats par héros -->
+        <!-- Per-hero stats -->
         <?php if (!empty($heroStats)): ?>
         <div class="section">
             <h2>Statistiques par héros</h2>
@@ -139,7 +139,7 @@
         <?php endif; ?>
     </div>
 
-    <!-- TAB 2: Statistiques 5v5 -->
+    <!-- TAB 2: 5v5 statistics -->
     <div id="stats5v5-tab" class="tab-content">
         <?php 
         $s5v5 = $stats5v5['global'];
@@ -166,7 +166,7 @@
             </div>
         </div>
         
-        <!-- Personnages les plus joués -->
+        <!-- Most played characters -->
         <div class="section">
             <h2>Personnages les plus joués</h2>
             <?php if (empty($mostPlayed5v5)): ?>
@@ -192,7 +192,7 @@
             <?php endif; ?>
         </div>
         
-        <!-- Historique récent 5v5 -->
+        <!-- Recent 5v5 history -->
         <div class="section">
             <h2>Historique récent</h2>
             <?php if (empty($recentCombats5v5)): ?>
@@ -228,7 +228,7 @@
             <?php endif; ?>
         </div>
         
-        <!-- Stats par héros 5v5 -->
+        <!-- Per-hero 5v5 stats -->
         <?php if (!empty($heroStats5v5)): ?>
         <div class="section">
             <h2>Statistiques par héros</h2>
@@ -260,11 +260,11 @@
         <?php endif; ?>
     </div>
 
-    <!-- TAB 3: Gestion des Équipes -->
+    <!-- TAB 3: Team management -->
     <div id="teams-tab" class="tab-content">
         <?php 
-        // Le composant team-manager sera migré plus tard en view partielle
-        // Pour l'instant, on inclut l'existant avec les variables nécessaires
+        // team-manager is still a legacy component, not a partial view;
+        // it is included as-is with the variables it needs
         $teamManager = new TeamManager();
         include dirname(dirname(__DIR__)) . '/components/team-manager.php'; 
         ?>

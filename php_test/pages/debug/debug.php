@@ -1,9 +1,9 @@
 <?php
-/** DEBUG - Outils de développement */
+/** DEBUG - Development tools */
 
 require_once __DIR__ . '/../admin/admin_helper.php';
 
-// Vérifier les permissions AVANT de faire la redirection silencieuse
+// Check permissions BEFORE the silent redirect
 if (!isset($_SESSION['user_id'])) {
     die('<h1>Erreur d\'accès</h1><p>Vous devez être connecté pour accéder au debug.</p><p><a href="../auth/login.php">Se connecter</a></p>');
 }
@@ -22,7 +22,7 @@ $messageType = 'success';
 if (isset($_POST['reset_session'])) {
     session_destroy();
     session_start();
-    $_SESSION['debug_auth'] = true; // Garder l'auth debug
+    $_SESSION['debug_auth'] = true; // Keep the debug auth
     $message = "Session réinitialisée avec succès";
 }
 
@@ -39,33 +39,33 @@ if (isset($_POST['clear_matches'])) {
 
 // Clear Queue
 if (isset($_POST['clear_queue'])) {
-    // MatchQueue est chargé par l'autoloader
+    // MatchQueue comes from the autoloader
     $queue = new MatchQueue();
     $queue->clearQueue();
     $message = "File d'attente vidée";
 }
 
-// Récupérer les infos
+// Gather info
 $sessionData = $_SESSION ?? [];
 $matchFiles = glob(DATA_PATH . '/matches/match_*.json');
 
-// Récupérer le nombre dans la queue via BDD
-// MatchQueue est chargé par l'autoloader
+// Queue size from the database
+// MatchQueue comes from the autoloader
 $queueManager = new MatchQueue();
 $queueCount = $queueManager->getQueueCount();
 
-// Charger les héros
+// Load heroes
 try {
     require_once COMPONENTS_PATH . '/selection-utils.php';
     $personnages = getHeroesList();
 } catch (Exception $e) {
-    error_log("DEBUG: Erreur chargement héros: " . $e->getMessage());
+    error_log("DEBUG: failed to load heroes: " . $e->getMessage());
     $personnages = [];
     $message = "Erreur lors du chargement des héros: " . $e->getMessage();
     $messageType = 'error';
 }
 
-// Configuration du header
+// Header settings
 $pageTitle = 'Debug Tools - Horus Battle Arena';
 $extraCss = ['account'];
 $showUserBadge = true;
@@ -275,7 +275,7 @@ require_once INCLUDES_PATH . '/header.php';
             </div>
         </div>
 
-        <!-- QUEUE DATA (maintenant en BDD) -->
+        <!-- QUEUE DATA (now in the database) -->
         <?php if ($queueCount > 0): ?>
         <div class="debug-card">
             <h3>File d'attente</h3>

@@ -1,31 +1,31 @@
 <?php
-/** HEADER - Template haut de page. Options: $pageTitle, $extraCss, $showMainTitle, $showUserBadge */
+/** HEADER - Page header template. Options: $pageTitle, $extraCss, $showMainTitle, $showUserBadge */
 
-// Valeurs par défaut
+// Defaults
 $pageTitle = $pageTitle ?? 'Horus Battle Arena';
 $extraCss = $extraCss ?? [];
 $showMainTitle = $showMainTitle ?? true;
 $showUserBadge = $showUserBadge ?? true;
 
-// S'assurer que la session est démarrée
+// Make sure the session is started
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Charger autoloader si pas déjà fait (pour User class)
+// Load the autoloader if needed (for the User class)
 if (!defined('BASE_PATH')) {
     require_once __DIR__ . '/autoload.php';
 }
 
-// Calculer le chemin relatif vers public/ depuis le fichier appelant
-// [1] = le fichier qui a fait require_once du header (pas [0] qui est header.php lui-même)
+// Relative path to public/ from the calling file:
+// [1] is the file that required the header ([0] is header.php itself)
 $backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
 $callerPath = $backtrace[1]['file'] ?? $backtrace[0]['file'] ?? __FILE__;
 $callerDir = dirname($callerPath);
 $publicPath = str_replace(BASE_PATH, '', PUBLIC_PATH);
 $relativePath = '';
 
-// Calculer la profondeur relative
+// Relative depth
 $relativeFromCaller = str_replace(BASE_PATH, '', $callerDir);
 $depth = substr_count($relativeFromCaller, DIRECTORY_SEPARATOR);
 $relativePath = str_repeat('../', $depth) . ltrim($publicPath, '/\\');

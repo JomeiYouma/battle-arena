@@ -1,10 +1,10 @@
 <?php
 /**
- * LAYOUT MAIN - Template principal avec header/footer
- * Variables disponibles: $pageTitle, $extraCss, $showMainTitle, $showUserBadge, $showBackLink, $content
+ * LAYOUT MAIN - Main template with header and footer
+ * Available variables: $pageTitle, $extraCss, $showMainTitle, $showUserBadge, $showBackLink, $content
  */
 
-// Valeurs par défaut
+// Defaults
 $pageTitle = $pageTitle ?? 'Horus Battle Arena';
 $extraCss = $extraCss ?? [];
 $showMainTitle = $showMainTitle ?? true;
@@ -37,7 +37,7 @@ $showBackLink = $showBackLink ?? true;
 <?php endif; ?>
 
 <?php 
-// Afficher le message flash s'il existe
+// Flash message, if any
 if (isset($_SESSION['flash'])): 
     $flash = $_SESSION['flash'];
     unset($_SESSION['flash']);
@@ -47,7 +47,7 @@ if (isset($_SESSION['flash'])):
 </div>
 <?php endif; ?>
 
-<!-- Contenu principal -->
+<!-- Main content -->
 <?= $content ?>
 
 <footer class="site-footer">

@@ -1,13 +1,13 @@
 <?php
-/** REGISTER - Redirige vers le MVC */
+/** REGISTER - Legacy page, redirects to the MVC route */
 
-// Redirection permanente vers le MVC
+// Permanent redirect to the MVC app
 header('Location: /nodeTest2/mood-checker/php_test/app/register');
 exit;
 
 $error = '';
 
-// Traitement du formulaire
+// Form handling
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $email = trim($_POST['email'] ?? '');
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Configuration du header
+// Header settings
 $pageTitle = 'Inscription - Horus Battle Arena';
 $extraCss = ['auth'];
 $showUserBadge = false;

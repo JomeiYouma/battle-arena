@@ -1,6 +1,6 @@
 -- =====================================================
--- Insertion des héros dans la table heroes
--- Exécuter après avoir créé la table via schema.sql
+-- Insert the heroes into the heroes table
+-- Run after creating the table with schema.sql
 -- =====================================================
 
 INSERT INTO heroes (hero_id, name, type, pv, atk, def, speed, description, image_p1, image_p2, is_active) VALUES

@@ -1,150 +1,102 @@
 # Horus Battle Arena
 
+Turn-based fighting game in object-oriented PHP and vanilla JavaScript: solo
+fights against an AI, real-time 1v1 and 5v5 multiplayer, and a balancing
+simulator. The interface is in French.
 
-Vous jouez le personnage de gauche, l'action est réalisée selon la vitesse de votre héros et de celui affronté. En solo, l'action de l'adversaire est déterminée au hasard.
+Each turn, both fighters pick an action and the faster one acts first. In solo
+mode the opponent's action is chosen by a simple AI.
 
-Un jeu de combat tour par tour multijoueur en temps réel (PHP/JS).
+## Features
 
-## � Structure du Projet
+- **Solo**: pick a champion and an optional blessing, then fight an AI opponent.
+- **Multiplayer 1v1**: matchmaking queue with a 30-second countdown; a bot steps
+  in if nobody else joins. An opponent who stops polling for 60 seconds forfeits.
+- **Multiplayer 5v5**: build teams of five heroes from the account page, switch
+  heroes during the fight (a switch is forced when the active hero dies).
+- **8 hero classes, 9 heroes, 8 blessings**: each hero has its own actions with
+  limited uses (PP); blessings add passives and extra actions.
+- **Status effects**: burn, curse, paralysis, delayed bomb, stat swaps, boosts,
+  immunity, shared-damage link.
+- **Account page**: 1v1 and 5v5 statistics, per-hero win rates, match history,
+  streaks, leaderboard and team management.
+- **Simulator**: plays every matchup N times, with or without blessings, and
+  reports win rates to help balance the heroes.
+- **Admin tools** (users with `is_admin = 1`): hero editor and a debug page to
+  reset sessions, clear running matches and empty the queue.
+
+## Stack
+
+- PHP 8.2, no framework and no Composer: a small MVC layer (`Router`,
+  `Controller`, `View`) on top of the game engine classes in `php_test/core/`.
+- MySQL / MariaDB through PDO (users, heroes, stats, 1v1 queue, teams).
+- Vanilla JavaScript polling a JSON API (`php_test/api.php`) every 1 to 2 seconds.
+- Match state stored as files in `php_test/data/matches/` (`.json` metadata and
+  a serialized combat object in `.state`); the 5v5 queue lives in
+  `php_test/data/queue_5v5.json`.
+- Deployment with GitHub Actions: every push to `main` connects over SSH and
+  runs `git pull` on the server (`.github/workflows/deploy.yml`).
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the request flow, the API and the
+turn resolution.
+
+## Run locally
+
+Requirements: PHP 8.2+ with `pdo_mysql`, Apache with `mod_rewrite` and
+`AllowOverride All`, MySQL 8 or MariaDB (XAMPP works).
+
+The application expects to be served under `/nodeTest2/mood-checker/`: this
+base path is hard-coded in `php_test/app/index.php`, `php_test/index.php` and a
+few legacy pages. Clone the repository to that path under the web root, for
+example with XAMPP:
+
+```bash
+git clone https://github.com/JomeiYouma/battle-arena.git C:/xampp/htdocs/nodeTest2/mood-checker
+```
+
+Create the database (`horus_arena`, 7 tables, 9 heroes):
+
+```bash
+mysql -u root --default-character-set=utf8mb4 < php_test/full_install.sql
+```
+
+Connection settings are in `php_test/core/Database.php` (`root` with an empty
+password, the XAMPP default). The web server must be able to write to
+`php_test/data/` and `php_test/data/matches/`.
+
+Then open <http://localhost/nodeTest2/mood-checker/php_test/app/>.
+
+To give an account access to the admin and debug pages:
+
+```sql
+UPDATE users SET is_admin = 1 WHERE username = 'your-name';
+```
+
+## Project structure
 
 ```
 php_test/
-├── index.php                    # Point d'entrée principal
-├── api.php                      # API pour les actions de jeu
-│
-├── includes/                    # Fichiers utilitaires partagés
-│   ├── autoload.php             # Autoloader centralisé + constantes de chemins
-│   ├── header.php               # Template header HTML
-│   ├── footer.php               # Template footer HTML
-│   └── auth_helper.php          # Authentification des pages sensibles
-│
-├── core/                        # Classes PHP (métier)
-│   ├── Database.php
-│   ├── User.php
-│   ├── Combat.php
-│   ├── MultiCombat.php
-│   ├── TeamCombat.php
-│   ├── Personnage.php
-│   ├── StatusEffect.php
-│   ├── Blessing.php
-│   ├── MatchQueue.php
-│   ├── heroes/                  # Classes de héros
-│   ├── effects/                 # Classes d'effets de statut
-│   ├── blessings/               # Classes de bénédictions
-│   ├── Models/                  # Modèles (Hero, etc.)
-│   └── Services/                # Services (HeroManager, etc.)
-│
-├── pages/                       # Pages du site
-│   ├── account.php              # Page Mon Compte
-│   ├── auth/                    # Authentification
-│   │   ├── login.php
-│   │   └── register.php
-│   ├── game/                    # Pages de jeu
-│   │   ├── single_player.php
-│   │   ├── multiplayer.php
-│   │   ├── multiplayer-selection.php
-│   │   ├── multiplayer-combat.php
-│   │   ├── multiplayer_5v5_setup.php
-│   │   ├── multiplayer_5v5_selection.php
-│   │   ├── simulation.php
-│   │   └── combat.php
-│   ├── admin/                   # Administration
-│   │   ├── admin_helper.php
-│   │   ├── admin_heroes.php
-│   │   └── admin_execute_sql.php
-│   └── debug/                   # Outils de debug
-│       ├── debug.php
-│       ├── debug_json.php
-│       ├── debug_teams.php
-│       └── debug_onclick.php
-│
-├── components/                  # Composants réutilisables PHP
-│   ├── selection-screen.php
-│   ├── selection-utils.php
-│   ├── team-hero-selector.php
-│   ├── team-hero-selector-loader.php
-│   └── team-manager.php
-│
-├── public/                      # Assets statiques (web-accessible)
-│   ├── css/
-│   │   ├── style.css
-│   │   ├── account.css
-│   │   ├── auth.css
-│   │   ├── combat.css
-│   │   ├── multiplayer.css
-│   │   └── ...
-│   ├── js/
-│   │   ├── combat-animations.js
-│   │   ├── selection-tooltip.js
-│   │   └── ...
-│   └── media/
-│       ├── heroes/
-│       ├── blessings/
-│       └── website/
-│
-├── data/                        # Données runtime (fichiers JSON)
-│   ├── queue.json
-│   ├── queue_5v5.json
-│   ├── schema.sql
-│   ├── schema_teams.sql
-│   └── matches/
-│
-└── config/                      # Configuration
+├── app/            # Front controller (index.php + .htaccess) and controllers
+├── config/         # Route table
+├── core/           # Game engine (Personnage, Combat, MultiCombat, TeamCombat,
+│                   # heroes/, effects/, blessings/) and MVC base classes
+├── views/          # Templates rendered by the controllers
+├── components/     # Shared PHP components (hero/blessing selection, team manager)
+├── public/         # CSS, JS and images
+├── data/           # SQL scripts and runtime files (queue, matches)
+├── pages/          # Legacy pages: admin and debug tools, redirects to the MVC routes
+├── api.php         # JSON API used by the multiplayer screens
+└── full_install.sql
 ```
 
-## 🔧 Constantes de Chemins (autoload.php)
+## Known issues
 
-Le fichier `includes/autoload.php` définit les constantes suivantes :
+- On MySQL 8 with the default `ONLY_FULL_GROUP_BY` SQL mode, the account page
+  fails in `User::getRecent5v5Matches()`. MariaDB (or MySQL without that mode)
+  works.
+- `/game/5v5-setup` redirects to `pages/game/multiplayer_5v5_setup.php`, which
+  no longer exists.
 
-```php
-BASE_PATH        // Racine du projet (php_test/)
-CORE_PATH        // Classes PHP (core/)
-PUBLIC_PATH      // Assets statiques (public/)
-PAGES_PATH       // Pages (pages/)
-DATA_PATH        // Données runtime (data/)
-INCLUDES_PATH    // Fichiers includes (includes/)
-COMPONENTS_PATH  // Composants PHP (components/)
-```
+## Context
 
-## 🚀 Déploiement sur O2Switch (ou tout hébergeur PHP/cPanel)
-
-Ce projet utilise MySQL pour les utilisateurs et héros, et des fichiers JSON pour les matchs.
-
-### 1. Préparer les fichiers
-Assurez-vous d'avoir tous les fichiers du projet prêts.
-
-### 2. Envoyer sur le serveur
-Connectez-vous à votre hébergement via **FTP (FileZilla)** ou le **Gestionnaire de Fichiers cPanel**.
-Envoyez tous les fichiers dans le dossier public de votre choix (ex: `public_html/arene`).
-
-### 3. Vérifier les dossiers de données
-Le système a besoin d'écrire dans le dossier `data`. Assurez-vous que la structure suivante existe :
-```
-data/
-├── matches/
-├── queue.json (créé automatiquement si absent)
-└── queue_5v5.json (créé automatiquement si absent)
-```
-
-### 4. Permissions (Important)
-Si vous rencontrez des erreurs, vérifiez les permissions (CHMOD) des dossiers.
-Le serveur doit pouvoir écrire dans `data/` et `data/matches/`.
-- Définir la valeur numérique à **755** (standard) ou **777** (si 755 ne suffit pas).
-
-### 5. Base de données
-Exécutez les scripts SQL dans `data/schema.sql` et `data/schema_teams.sql` pour créer les tables.
-
-## 🛠️ Fonctionnalités
-
-- **Single Player** : Combattez une IA.
-- **Multiplayer 1v1** : Combattez un autre joueur en temps réel.
-- **Multiplayer 5v5** : Combat d'équipes avec système de switch.
-- **Bénédictions** : Bonus spéciaux pour les combats.
-- **Statistiques** : Suivi des performances par héros.
-
-## 🧹 Maintenance
-
-Si le jeu semble bloqué, accédez à `/pages/debug/debug.php` pour :
-- Voir l'état des sessions et matchs.
-- **Reset Session** : Pour vous débloquer.
-- **Clear All** : Pour supprimer tous les matchs et vider la queue.
+Personal student project, non-commercial. Hosted on O2Switch.

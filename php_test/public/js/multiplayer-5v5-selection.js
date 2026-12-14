@@ -1,9 +1,9 @@
 /**
  * MULTIPLAYER 5v5 SELECTION - Queue System
- * Gestion de la sélection d'équipe et du matchmaking 5v5
+ * Team selection and 5v5 matchmaking
  */
 
-// Configuration globale (initialisée depuis PHP)
+// Global settings (initialised from PHP)
 let ASSET_BASE_PATH = '';
 let API_BASE_PATH = '';
 let APP_BASE_PATH = '';
@@ -15,7 +15,7 @@ let queueSeconds = 0;
 const MAX_QUEUE_TIME = 30;
 
 /**
- * Initialiser le module avec les paramètres PHP
+ * Initialise the module with PHP settings
  */
 function init5v5Selection(assetBasePath, displayName, apiBasePath, appBasePath) {
     ASSET_BASE_PATH = assetBasePath;
@@ -23,7 +23,7 @@ function init5v5Selection(assetBasePath, displayName, apiBasePath, appBasePath) 
     API_BASE_PATH = apiBasePath || '../../api.php';
     APP_BASE_PATH = appBasePath || '/nodeTest2/mood-checker/php_test/app/';
     
-    // Event listener pour le bouton annuler
+    // Cancel button
     const cancelBtn = document.getElementById('cancelQueue');
     if (cancelBtn) {
         cancelBtn.addEventListener('click', cancelQueue);
@@ -31,13 +31,11 @@ function init5v5Selection(assetBasePath, displayName, apiBasePath, appBasePath) 
 }
 
 /**
- * Sélectionner une équipe et démarrer la recherche
+ * Select a team and start matchmaking
  */
 function selectTeam(teamId, teamName, membersData) {
-    console.log('Équipe sélectionnée:', teamId, teamName, membersData);
-    
-    // Convertir les données des membres en format attendu par l'API
-    // Inclure blessing_id pour chaque héros
+    // Convert member data to the format the API expects,
+    // including each hero's blessing_id
     const teamHeroes = membersData.map(member => ({
         id: member.hero_id,
         name: member.name,
@@ -59,14 +57,14 @@ function selectTeam(teamId, teamName, membersData) {
         heroes: teamHeroes
     };
     
-    // Afficher la prévisualisation dans l'écran de queue
+    // Team preview on the queue screen
     const previewContainer = document.getElementById('queueTeamPreview');
     previewContainer.innerHTML = teamHeroes.map(hero => {
         const imgPath = hero.images && hero.images.p1 ? ASSET_BASE_PATH + hero.images.p1 : ASSET_BASE_PATH + 'media/heroes/default.png';
         return `<img src="${imgPath}" alt="${hero.name}" title="${hero.name}">`;
     }).join('');
     
-    // Passer à l'écran de queue
+    // Switch to the queue screen
     document.getElementById('selectionScreen').style.display = 'none';
     document.getElementById('queueScreen').style.display = 'block';
     
@@ -74,7 +72,7 @@ function selectTeam(teamId, teamName, membersData) {
 }
 
 /**
- * Démarrer la recherche de match
+ * Start matchmaking
  */
 function startQueue() {
     queueSeconds = 0;
@@ -85,7 +83,7 @@ function startQueue() {
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            team: selectedTeamData.heroes,  // Contient blessing_id pour chaque héros
+            team: selectedTeamData.heroes,  // Includes each hero's blessing_id
             team_id: selectedTeamData.team_id,
             team_name: selectedTeamData.team_name,
             display_name: PLAYER_DISPLAY_NAME
@@ -99,18 +97,18 @@ function startQueue() {
             return;
         }
         
-        // Commencer le polling
+        // Start polling
         queueInterval = setInterval(pollQueue, 1000);
     })
     .catch(err => {
-        console.error('Erreur join queue:', err);
+        console.error('Join queue error:', err);
         alert('Erreur de connexion au serveur');
         cancelQueue();
     });
 }
 
 /**
- * Vérifier le statut de la queue
+ * Check queue status
  */
 function pollQueue() {
     queueSeconds++;
@@ -122,11 +120,11 @@ function pollQueue() {
     .then(r => r.json())
     .then(data => {
         if (data.status === 'matched') {
-            // Match trouvé !
+            // Match found
             clearInterval(queueInterval);
             window.location.href = APP_BASE_PATH + 'game/multiplayer-combat?match_id=' + data.match_id;
         } else if (data.status === 'waiting') {
-            // Toujours en attente
+            // Still waiting
             if (queueSeconds >= MAX_QUEUE_TIME) {
                 forceMatchWithBot();
             }
@@ -142,7 +140,7 @@ function pollQueue() {
 }
 
 /**
- * Mettre à jour l'affichage du timer
+ * Update the timer display
  */
 function updateQueueDisplay() {
     document.getElementById('queueSeconds').textContent = queueSeconds;
@@ -151,7 +149,7 @@ function updateQueueDisplay() {
 }
 
 /**
- * Forcer un match contre un bot
+ * Force a match against a bot
  */
 function forceMatchWithBot() {
     clearInterval(queueInterval);
@@ -177,7 +175,7 @@ function forceMatchWithBot() {
 }
 
 /**
- * Annuler la recherche
+ * Cancel matchmaking
  */
 function cancelQueue() {
     clearInterval(queueInterval);
@@ -185,9 +183,9 @@ function cancelQueue() {
     fetch(API_BASE_PATH + '?action=leave_queue_5v5', {
         method: 'POST',
         credentials: 'same-origin'
-    }).catch(() => {}); // Ignorer les erreurs
+    }).catch(() => {}); // Errors are irrelevant here
     
-    // Retourner à l'écran de sélection
+    // Back to the selection screen
     document.getElementById('queueScreen').style.display = 'none';
     document.getElementById('selectionScreen').style.display = 'block';
     

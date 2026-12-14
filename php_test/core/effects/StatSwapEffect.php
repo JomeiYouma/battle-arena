@@ -1,5 +1,5 @@
 <?php
-/** STATSWAPEFFECT - Échange ATK et DEF */
+/** STATSWAPEFFECT - Swaps ATK and DEF */
 
 class StatSwapEffect extends StatusEffect {
     private bool $swapped = false;

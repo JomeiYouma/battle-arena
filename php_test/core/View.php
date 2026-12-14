@@ -1,6 +1,6 @@
 <?php
 /**
- * VIEW - Système de rendu des vues avec layouts
+ * VIEW - View rendering with layouts
  */
 
 class View {
@@ -14,28 +14,28 @@ class View {
     }
     
     /**
-     * Définir des données globales accessibles à toutes les vues
+     * Set global data available to every view
      */
     public function setGlobal(string $key, $value): void {
         $this->globalData[$key] = $value;
     }
     
     /**
-     * Rendre une vue
+     * Render a view
      * 
-     * @param string $viewName Nom de la vue (ex: 'account/index')
-     * @param array $data Données à passer à la vue
-     * @param string|null $layout Nom du layout (null = pas de layout)
+     * @param string $viewName View name (e.g. 'account/index')
+     * @param array $data Data passed to the view
+     * @param string|null $layout Layout name (null = no layout)
      */
     public function render(string $viewName, array $data = [], ?string $layout = 'main'): void {
-        // Fusionner données globales et locales
+        // Merge global and local data
         $data = array_merge($this->globalData, $data);
         
-        // Rendre le contenu de la vue
+        // Render the view content
         $content = $this->renderView($viewName, $data);
         
         if ($layout !== null) {
-            // Injecter le contenu dans le layout
+            // Inject the content into the layout
             $data['content'] = $content;
             echo $this->renderView('layouts/' . $layout, $data);
         } else {
@@ -44,54 +44,54 @@ class View {
     }
     
     /**
-     * Rendre une vue et retourner le HTML
+     * Render a view and return the HTML
      */
     private function renderView(string $viewName, array $data): string {
         $viewFile = $this->viewsPath . '/' . $viewName . '.php';
         
         if (!file_exists($viewFile)) {
-            throw new Exception("Vue non trouvée: {$viewName} ({$viewFile})");
+            throw new Exception("View not found: {$viewName} ({$viewFile})");
         }
         
-        // Extraire les données en variables locales
+        // Expose data as local variables
         extract($data);
         
-        // Capturer la sortie
+        // Capture output
         ob_start();
         require $viewFile;
         return ob_get_clean();
     }
     
     /**
-     * Inclure une vue partielle (pour réutilisation)
+     * Include a partial view
      */
     public function partial(string $partialName, array $data = []): string {
         return $this->renderView('partials/' . $partialName, $data);
     }
     
     /**
-     * Échapper une chaîne pour l'affichage HTML
+     * Escape a string for HTML output
      */
     public static function e(?string $string): string {
         return htmlspecialchars($string ?? '', ENT_QUOTES, 'UTF-8');
     }
     
     /**
-     * Helper pour les assets (CSS, JS, images)
+     * Asset URL helper (CSS, JS, images)
      */
     public static function asset(string $path): string {
         return '/nodeTest2/mood-checker/php_test/public/' . ltrim($path, '/');
     }
     
     /**
-     * Helper pour générer des URLs (routes MVC)
+     * URL helper for MVC routes
      */
     public static function url(string $path): string {
         return '/nodeTest2/mood-checker/php_test/app/' . ltrim($path, '/');
     }
     
     /**
-     * Helper pour les URLs relatives simples
+     * Helper for plain relative URLs
      */
     public static function basePath(): string {
         return '/nodeTest2/mood-checker/php_test';

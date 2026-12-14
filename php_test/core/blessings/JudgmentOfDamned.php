@@ -1,5 +1,5 @@
 <?php
-/** JUDGMENTOFDAMNED - Bénédiction Jugement des Maudits */
+/** JUDGMENTOFDAMNED - "Jugement des Maudits" blessing */
 
 require_once __DIR__ . '/../Blessing.php';
 require_once __DIR__ . '/../effects/StatRedistributionEffect.php';

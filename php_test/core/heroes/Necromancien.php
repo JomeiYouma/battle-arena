@@ -1,5 +1,5 @@
 <?php
-/** NECROMANCIEN - Manipulateur d'âmes et malédictions */
+/** NECROMANCIEN - Soul manipulation and curses */
 
 class Necromancien extends Personnage {
     
@@ -26,7 +26,7 @@ class Necromancien extends Personnage {
                 'description' => 'Attaque de base (ignore 50% DEF)',
                 'method' => 'attack',
                 'needsTarget' => true,
-                'target' => 'offensive',  // Attaque l'adversaire
+                'target' => 'offensive',  // Hits the opponent
                 'emoji' => '🌑'
             ],
             'ordre_necrotique' => [
@@ -35,7 +35,7 @@ class Necromancien extends Personnage {
                 'pp' => 3,
                 'method' => 'ordreNecrotique',
                 'needsTarget' => true,
-                'target' => 'adaptive',  // S'adapte selon l'action interceptée
+                'target' => 'adaptive',  // Depends on the intercepted action
                 'emoji' => '👻'
             ],
             'chaines_rituel' => [
@@ -44,7 +44,7 @@ class Necromancien extends Personnage {
                 'pp' => 1,
                 'method' => 'chainesRituel',
                 'needsTarget' => true,
-                'target' => 'offensive',  // Attaque l'adversaire (réciproque)
+                'target' => 'offensive',  // Hits the opponent (shared damage)
                 'emoji' => '⛓️'
             ],
             'malediction' => [
@@ -53,7 +53,7 @@ class Necromancien extends Personnage {
                 'pp' => 2,
                 'method' => 'malediction',
                 'needsTarget' => true,
-                'target' => 'offensive',  // Attaque l'adversaire
+                'target' => 'offensive',  // Hits the opponent
                 'emoji' => '💀'
             ],
             'manipulation_ame' => [
@@ -62,13 +62,13 @@ class Necromancien extends Personnage {
                 'pp' => 2,
                 'method' => 'manipulationAme',
                 'needsTarget' => true,
-                'target' => 'offensive',  // Affecte l'adversaire
+                'target' => 'offensive',  // Affects the opponent
                 'emoji' => '🔄'
             ]
         ];
     }
 
-    // Attaque de base - Ignore 50% DEF
+    // Basic attack - ignores 50% DEF
     public function attack(Personnage $target): string {
         $baseDmg = $this->getAtk();
         $variance = $this->roll(-2, 4);
@@ -80,20 +80,20 @@ class Necromancien extends Personnage {
     }
 
     /**
-     * Détermine le type de cible d'une action ('offensive', 'defensive', ou 'adaptive')
-     * Utilise d'abord la métadonnée 'target' si disponible, sinon utilise la classification par mots-clés
-     * @return string 'offensive' (cible l'adversaire), 'defensive' (cible soi-même), ou 'adaptive' (s'adapte)
+     * Determine an action's target type ('offensive', 'defensive' or 'adaptive').
+     * Uses the 'target' metadata when present, otherwise falls back to keyword matching
+     * @return string 'offensive' (targets the opponent), 'defensive' (targets self) or 'adaptive'
      */
     private function classifyActionTarget(string $actionKey, Personnage $target): string {
-        // Récupérer les actions disponibles de l'ennemi
+        // The enemy's available actions
         $availableActions = $target->getAvailableActions();
         
-        // Si la métadonnée 'target' existe, l'utiliser
+        // Use the 'target' metadata if present
         if (isset($availableActions[$actionKey]['target'])) {
             return $availableActions[$actionKey]['target'];
         }
         
-        // Sinon, utiliser la classification par mots-clés
+        // Otherwise classify by keywords
         $beneficialKeywords = ['heal', 'soin', 'buff', 'faveur', 'transe', 'fortif', 'jour', 'nouveau', 'shield', 'bouclier', 'regen', 'restoration'];
         $offensiveKeywords = ['attack', 'attaque', 'assaut', 'coup', 'frapp', 'lance', 'concoction', 'foudre', 'conseil', 'sentence', 'noeud', 'chaîne', 'rituel', 'curse', 'poison', 'brûl', 'paralys', 'gel', 'manipulation', 'échange', 'debuff', 'malédiction'];
         
@@ -111,28 +111,28 @@ class Necromancien extends Personnage {
             }
         }
         
-        return 'offensive'; // Par défaut, considérer comme offensif
+        return 'offensive'; // Default to offensive
     }
 
     /**
-     * Ordre Nécrotique - Force l'ennemi à utiliser sa capacité contre lui-même ou pour vous
-     * Logique basée sur la classification de l'action:
-     * - Actions OFFENSIVES: les appliquer à l'ennemi (le forcer à se blesser)
-     * - Actions DÉFENSIVES: les appliquer au Nécromancien (voler ses bénéfices)
-     * - Actions ADAPTATIVES: déterminer intelligemment la meilleure cible
+     * Ordre Nécrotique - forces the enemy to use its ability against itself or in your favour.
+     * Behaviour depends on the action type:
+     * - OFFENSIVE actions: applied to the enemy (it hurts itself)
+     * - DEFENSIVE actions: applied to the Necromancer (steals the benefit)
+     * - ADAPTIVE actions: pick the best target
      */
     public function ordreNecrotique(Personnage $target): string {
-        // Récupérer toutes les actions possibles de l'ennemi
+        // All of the enemy's possible actions
         $availableActions = [];
         $baseActions = $target->getAvailableActions();
         
         foreach ($baseActions as $key => $action) {
-            if ($key !== 'attack') { // Ignorer attaque de base pour plus d'intérêt
+            if ($key !== 'attack') { // Skip the basic attack, it is not interesting to steal
                 $availableActions[$key] = $action;
             }
         }
         
-        // Si aucune action spéciale, utiliser attaque
+        // No special action: fall back to attack
         if (empty($availableActions)) {
             $availableActions = ['attack' => $baseActions['attack'] ?? null];
         }
@@ -151,27 +151,27 @@ class Necromancien extends Personnage {
         try {
             $result = "";
             
-            // Déterminer la cible appropriée selon la classification
-            $actionTarget = $target; // Par défaut, l'ennemi
+            // Pick the target from the classification
+            $actionTarget = $target; // Enemy by default
             
             if ($targetClassification === 'defensive') {
-                // Action défensive : l'appliquer au Nécromancien
+                // Defensive action: apply it to the Necromancer
                 $actionTarget = $this;
                 $message = "invoque un Ordre Nécrotique ! Détourne " . $action['label'] . " pour votre bénéfice : ";
             } 
             else if ($targetClassification === 'offensive') {
-                // Action offensive : la retourner contre l'ennemi
+                // Offensive action: turn it against the enemy
                 $actionTarget = $target;
                 $message = "invoque un Ordre Nécrotique ! Force l'ennemi à utiliser " . $action['label'] . " contre lui-même : ";
             }
             else { // 'adaptive'
-                // Pour les actions adaptatives, déterminer la meilleure cible
-                // Généralement, les appliquer contre l'ennemi si elles ont un effet négatif
+                // Adaptive actions: pick the best target,
+                // usually the enemy when the effect is harmful
                 $actionTarget = $target;
                 $message = "invoque un Ordre Nécrotique ! Retourne " . $action['label'] . " : ";
             }
             
-            // Exécuter l'action avec la cible appropriée
+            // Run the action on the chosen target
             if ($action['needsTarget'] ?? false) {
                 $result = $target->$method($actionTarget);
             } else {
@@ -184,7 +184,7 @@ class Necromancien extends Personnage {
         }
     }
 
-    // Chaînes du Rituel - Dégâts réciproques (25% PV)
+    // Chaînes du Rituel - shared damage (25% HP)
     public function chainesRituel(Personnage $target): string {
         $dmgToEnemy = (int) ($this->getPv() * 0.25);
         $dmgToSelf = (int) ($target->getPv() * 0.25);
@@ -193,14 +193,14 @@ class Necromancien extends Personnage {
         return "invoque les Chaînes du Rituel ! L'ennemi subit " . $dmgToEnemy . " dégâts et moi " . $dmgToSelf . " !";
     }
 
-    // Malédiction - DoT 5% vie max pendant 5 tours
+    // Malédiction - DoT of 5% max HP for 5 turns
     public function malediction(Personnage $target): string {
         $dmgPerTurn = max(1, (int) ($target->getBasePv() * 0.05));
         $target->addStatusEffect(new CurseEffect(5, $dmgPerTurn), $this);
         return "lance une Malédiction terrible ! " . $dmgPerTurn . " dégâts/tour pendant 5 tours !";
     }
 
-    // Manipulation de l'Âme - Échange ATK/DEF pendant 2 tours
+    // Manipulation de l'Âme - swaps ATK/DEF for 2 turns
     public function manipulationAme(Personnage $target): string {
         $target->addStatusEffect(new StatSwapEffect(2), $this);
         return "manipule l'âme de l'ennemi ! ATK et DEF échangées pendant 2 tours !";

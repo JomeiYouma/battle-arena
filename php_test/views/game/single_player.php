@@ -1,18 +1,18 @@
 <?php
-/** VUE: Single Player - Combat solo contre l'IA */
+/** VIEW: Single player - solo fight against the AI */
 ?>
 
 <div class="game-container">
 
 <?php 
 // ============================================================
-// ÉCRAN DE COMBAT
+// COMBAT SCREEN
 // ============================================================
 if ($inCombat): 
     $hero = $combat->getPlayer();
     $enemy = $combat->getEnemy();
     
-    // Calculer les pourcentages de vie pour éviter le flash à 100%
+    // Precompute HP percentages to avoid a flash at 100%
     $heroPvPct = ($hero->getBasePv() > 0) ? ($hero->getPv() / $hero->getBasePv()) * 100 : 0;
     $enemyPvPct = ($enemy->getBasePv() > 0) ? ($enemy->getPv() / $enemy->getBasePv()) * 100 : 0;
 ?>
@@ -43,7 +43,7 @@ if ($inCombat):
         </div>
     </div>
     
-    <!-- ZONE DE COMBAT -->
+    <!-- COMBAT AREA -->
     <div class="fighters-area">
         <div class="fighter hero" id="heroFighter">
             <img src="<?php echo View::asset($heroImg); ?>" alt="Hero">
@@ -104,12 +104,12 @@ if ($inCombat):
         <?php endforeach; ?>
     </div>
 
-    <!-- CONTRÔLES -->
+    <!-- CONTROLS -->
     <div class="controls">
         <form method="POST" action="<?php echo View::url('/game/single'); ?>" class="action-form" id="actionForm">
             <input type="hidden" name="mode" value="single">
             
-            <!-- LISTE D'ACTIONS DÉFILANTE -->
+            <!-- SCROLLING ACTION LIST -->
             <div class="action-list">
                 <?php 
                 foreach ($hero->getAllActions() as $key => $action):
@@ -165,7 +165,7 @@ const ASSET_BASE_PATH = '<?php echo View::asset(""); ?>';
 <script src="<?php echo View::asset('js/combat-animations.js'); ?>"></script>
 <script src="<?php echo View::asset('js/single-player.js'); ?>"></script>
 <script>
-// Initialiser le combat avec les données PHP
+// Initialise the combat with PHP data
 initSinglePlayerCombat({
     turnActions: <?php echo json_encode($combat->getTurnActions()); ?>,
     initialStates: <?php echo json_encode($combat->getInitialStates()); ?>,
@@ -176,10 +176,9 @@ initSinglePlayerCombat({
 
 <?php 
 // ============================================================
-// ÉCRAN DE SÉLECTION DU HÉROS
+// HERO SELECTION SCREEN
 // ============================================================
 else:
-    // Inclure le composant de sélection
     include COMPONENTS_PATH . '/selection-screen.php';
     renderSelectionScreen(['mode' => 'single', 'showPlayerNameInput' => false]);
 endif; 

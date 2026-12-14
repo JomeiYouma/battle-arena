@@ -1,5 +1,5 @@
 <?php
-/** TEAMMANAGER - Service de gestion des équipes 5v5 */
+/** TEAMMANAGER - 5v5 team management service */
 
 require_once __DIR__ . '/../Database.php';
 
@@ -26,11 +26,11 @@ class TeamManager {
     }
 
     /**
-     * Récupérer toutes les équipes d'un utilisateur
+     * Get all teams of a user
      * 
-     * @param int $userId ID de l'utilisateur
-     * @param bool $includeInactive Inclure les équipes inactives
-     * @return array Liste des équipes avec nombre de membres
+     * @param int $userId User ID
+     * @param bool $includeInactive Include inactive teams
+     * @return array Teams with their member count
      */
     public function getTeamsByUser(int $userId, bool $includeInactive = false): array {
         try {
@@ -76,10 +76,10 @@ class TeamManager {
     }
 
     /**
-     * Récupérer une équipe par ID avec tous ses membres
+     * Get a team by ID with all its members
      * 
-     * @param int $teamId ID de l'équipe
-     * @return array|null Données de l'équipe avec membres, ou null si non trouvée
+     * @param int $teamId Team ID
+     * @return array|null Team data with members, or null if not found
      */
     public function getTeamById(int $teamId): ?array {
         try {
@@ -116,11 +116,11 @@ class TeamManager {
     }
 
     /**
-     * Mettre à jour les infos d'une équipe
+     * Update a team's details
      * 
-     * @param int $teamId ID de l'équipe
-     * @param array $updates Données à mettre à jour: ['team_name', 'description', 'is_active']
-     * @return bool Succès de l'opération
+     * @param int $teamId Team ID
+     * @param array $updates Fields to update: ['team_name', 'description', 'is_active']
+     * @return bool Whether the operation succeeded
      */
     public function updateTeam(int $teamId, array $updates): bool {
         try {
@@ -151,10 +151,10 @@ class TeamManager {
     }
 
     /**
-     * Supprimer une équipe
+     * Delete a team
      * 
-     * @param int $teamId ID de l'équipe
-     * @return bool Succès de l'opération
+     * @param int $teamId Team ID
+     * @return bool Whether the operation succeeded
      */
     public function deleteTeam(int $teamId): bool {
         try {
@@ -167,25 +167,25 @@ class TeamManager {
     }
 
     /**
-     * Activer/Désactiver une équipe
+     * Enable/disable a team
      * 
-     * @param int $teamId ID de l'équipe
-     * @param bool $active État désiré
-     * @return bool Succès de l'opération
+     * @param int $teamId Team ID
+     * @param bool $active Desired state
+     * @return bool Whether the operation succeeded
      */
     public function setTeamActive(int $teamId, bool $active): bool {
         return $this->updateTeam($teamId, ['is_active' => $active ? 1 : 0]);
     }
 
     // ============================================
-    // GESTION DES MEMBRES (HÉROS) DE L'ÉQUIPE
+    // TEAM MEMBERS (HEROES)
     // ============================================
 
     /**
-     * Obtenir tous les membres d'une équipe (triés par position)
+     * Get all members of a team (sorted by position)
      * 
-     * @param int $teamId ID de l'équipe
-     * @return array Liste des héros avec positions
+     * @param int $teamId Team ID
+     * @return array Heroes with their positions
      */
     public function getTeamMembers(int $teamId): array {
         try {
@@ -244,22 +244,22 @@ class TeamManager {
     }
 
     /**
-     * Ajouter un héros à une position dans l'équipe
+     * Put a hero at a team position
      * 
-     * @param int $teamId ID de l'équipe
+     * @param int $teamId Team ID
      * @param int $position Position (1-5)
-     * @param int $heroId ID du héros
-     * @param string|null $blessingId ID de la bénédiction (optionnel)
-     * @return bool Succès de l'opération
+     * @param int $heroId Hero ID
+     * @param string|null $blessingId Blessing ID (optional)
+     * @return bool Whether the operation succeeded
      */
     public function addMemberToTeam(int $teamId, int $position, string $heroId, ?string $blessingId = null): bool {
-        // Valider position
+        // Validate the position
         if ($position < 1 || $position > 5) {
             return false;
         }
 
         try {
-            // Vérifier que le héros existe (par hero_id string)
+            // Make sure the hero exists (by hero_id string)
             $heroCheck = $this->pdo->prepare('SELECT id FROM heroes WHERE hero_id = ?');
             $heroCheck->execute([$heroId]);
             
@@ -268,7 +268,7 @@ class TeamManager {
                 return false;
             }
 
-            // Insérer ou mettre à jour (stocker hero_id string)
+            // Insert or update (stores the hero_id string)
             $stmt = $this->pdo->prepare('
                 INSERT INTO team_members (team_id, position, hero_id, blessing_id)
                 VALUES (?, ?, ?, ?)
@@ -286,11 +286,11 @@ class TeamManager {
     }
 
     /**
-     * Retirer un héros d'une position
+     * Remove the hero at a position
      * 
-     * @param int $teamId ID de l'équipe
-     * @param int $position Position à vider
-     * @return bool Succès de l'opération
+     * @param int $teamId Team ID
+     * @param int $position Position to clear
+     * @return bool Whether the operation succeeded
      */
     public function removeMemberFromTeam(int $teamId, int $position): bool {
         try {
@@ -307,17 +307,17 @@ class TeamManager {
     }
 
     /**
-     * Mettre à jour un membre de l'équipe (héros ou bénédiction)
+     * Update a team member (hero or blessing)
      * 
-     * @param int $teamId ID de l'équipe
+     * @param int $teamId Team ID
      * @param int $position Position
-     * @param int $heroId ID du nouveau héros
-     * @param string|null $blessingId ID de la nouvelle bénédiction
-     * @return bool Succès de l'opération
+     * @param int $heroId New hero ID
+     * @param string|null $blessingId New blessing ID
+     * @return bool Whether the operation succeeded
      */
     public function updateTeamMember(int $teamId, int $position, int $heroId, ?string $blessingId = null): bool {
         try {
-            // Vérifier que le héros existe
+            // Make sure the hero exists
             $heroCheck = $this->pdo->prepare('SELECT id FROM heroes WHERE id = ?');
             $heroCheck->execute([$heroId]);
             
@@ -340,10 +340,10 @@ class TeamManager {
     }
 
     /**
-     * Vérifier si une équipe est complète (5 héros)
+     * Check whether a team is complete (5 heroes)
      * 
-     * @param int $teamId ID de l'équipe
-     * @return bool True si l'équipe a 5 héros
+     * @param int $teamId Team ID
+     * @return bool True if the team has 5 heroes
      */
     public function isTeamComplete(int $teamId): bool {
         try {
@@ -362,18 +362,18 @@ class TeamManager {
     }
 
     // ============================================
-    // GESTION DE L'ÉTAT DE COMBAT 5V5
+    // 5V5 COMBAT STATE
     // ============================================
 
     /**
-     * Sauvegarder l'état des équipes pendant un combat
+     * Save team state during a fight
      * 
-     * @param string $matchId ID unique du match
-     * @param array $player1TeamData État sérialisé équipe 1
-     * @param array $player2TeamData État sérialisé équipe 2
-     * @param int $player1CurrentIdx Index du héros courant P1
-     * @param int $player2CurrentIdx Index du héros courant P2
-     * @return bool Succès de l'opération
+     * @param string $matchId Unique match ID
+     * @param array $player1TeamData Serialised state of team 1
+     * @param array $player2TeamData Serialised state of team 2
+     * @param int $player1CurrentIdx P1 active hero index
+     * @param int $player2CurrentIdx P2 active hero index
+     * @return bool Whether the operation succeeded
      */
     public function saveTeamCombatState(
         string $matchId,
@@ -409,10 +409,10 @@ class TeamManager {
     }
 
     /**
-     * Récupérer l'état d'un combat d'équipe
+     * Get a team fight's state
      * 
-     * @param string $matchId ID unique du match
-     * @return array|null État du combat avec toutes les données sérialisées
+     * @param string $matchId Unique match ID
+     * @return array|null Combat state with all serialised data
      */
     public function getTeamCombatState(string $matchId): ?array {
         try {
@@ -434,7 +434,7 @@ class TeamManager {
             $row = $stmt->fetch();
             
             if ($row) {
-                // Convert to array and décoder les JSON
+                // Convert to array and decode the JSON columns
                 $result = [
                     'player1_team_data' => json_decode($row->player1_team_data, true),
                     'player2_team_data' => json_decode($row->player2_team_data, true),
@@ -455,12 +455,12 @@ class TeamManager {
     }
 
     /**
-     * Mettre à jour l'index du héros courant pour un joueur
+     * Update a player's active hero index
      * 
-     * @param string $matchId ID du match
-     * @param int $playerNum Numéro du joueur (1 ou 2)
-     * @param int $heroIndex Index du nouveau héros (0-4)
-     * @return bool Succès de l'opération
+     * @param string $matchId Match ID
+     * @param int $playerNum Player number (1 or 2)
+     * @param int $heroIndex New hero index (0-4)
+     * @return bool Whether the operation succeeded
      */
     public function updateCurrentHeroIndex(string $matchId, int $playerNum, int $heroIndex): bool {
         if ($playerNum !== 1 && $playerNum !== 2 || $heroIndex < 0 || $heroIndex > 4) {
@@ -480,10 +480,10 @@ class TeamManager {
     }
 
     /**
-     * Nettoyer l'état d'un combat terminé
+     * Clear the state of a finished fight
      * 
-     * @param string $matchId ID du match
-     * @return bool Succès de l'opération
+     * @param string $matchId Match ID
+     * @return bool Whether the operation succeeded
      */
     public function clearTeamCombatState(string $matchId): bool {
         try {
@@ -496,15 +496,15 @@ class TeamManager {
     }
 
     // ============================================
-    // UTILITAIRES
+    // UTILITIES
     // ============================================
 
     /**
-     * Vérifier que l'utilisateur possède bien cette équipe
+     * Check that the user owns this team
      * 
-     * @param int $userId ID de l'utilisateur
-     * @param int $teamId ID de l'équipe
-     * @return bool True si l'utilisateur possède l'équipe
+     * @param int $userId User ID
+     * @param int $teamId Team ID
+     * @return bool True if the user owns the team
      */
     public function userOwnsTeam(int $userId, int $teamId): bool {
         try {
@@ -521,10 +521,10 @@ class TeamManager {
     }
 
     /**
-     * Compter le nombre d'équipes de l'utilisateur
+     * Count the user's teams
      * 
-     * @param int $userId ID de l'utilisateur
-     * @return int Nombre d'équipes
+     * @param int $userId User ID
+     * @return int Number of teams
      */
     public function countUserTeams(int $userId): int {
         try {

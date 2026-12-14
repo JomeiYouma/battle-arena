@@ -1,11 +1,11 @@
-# Configuration pour le Front Controller MVC
-# Activer le module rewrite dans Apache si ce n'est pas fait
+# Routes everything to the MVC front controller.
+# Requires Apache mod_rewrite.
 
 RewriteEngine On
 
-# Ne pas réécrire les fichiers/dossiers existants
+# Serve existing files and folders as-is
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 
-# Rediriger tout vers index.php
+# Everything else goes to index.php
 RewriteRule ^(.*)$ index.php [QSA,L]

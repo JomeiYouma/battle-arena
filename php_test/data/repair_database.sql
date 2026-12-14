@@ -1,11 +1,11 @@
 -- =====================================================
--- Horus Battle Arena - Script de Réparation de Base de Données
--- Exécuter ce script dans phpMyAdmin pour réparer/mettre à jour la BDD
--- IMPORTANT: Exécuter section par section si nécessaire
--- Date: Février 2026
+-- Horus Battle Arena - Database repair script
+-- Run in phpMyAdmin to repair/upgrade the database
+-- IMPORTANT: run it section by section if needed
+-- Date: February 2026
 -- =====================================================
 
--- Sélectionner la base de données
+-- Select the database
 USE horus_arena;
 
 -- =====================================================
@@ -57,22 +57,22 @@ CREATE TABLE IF NOT EXISTS combat_stats (
     game_mode VARCHAR(20) DEFAULT 'single',
     team1_id INT DEFAULT NULL,
     team2_id INT DEFAULT NULL,
-    match_uuid VARCHAR(50) DEFAULT NULL COMMENT 'UUID pour grouper les stats d un meme match 5v5',
-    team_name VARCHAR(100) DEFAULT NULL COMMENT 'Nom de l equipe utilisee',
-    opponent_name VARCHAR(100) DEFAULT NULL COMMENT 'Nom de l adversaire',
+    match_uuid VARCHAR(50) DEFAULT NULL COMMENT 'UUID grouping the stats of one 5v5 match',
+    team_name VARCHAR(100) DEFAULT NULL COMMENT 'Name of the team used',
+    opponent_name VARCHAR(100) DEFAULT NULL COMMENT 'Opponent name',
     played_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Ajouter les nouvelles colonnes si elles n'existent pas (pour mise à jour)
--- Exécuter ces commandes séparément si erreur
+-- Add the newer columns if missing (upgrade path)
+-- Run these one by one if they fail
 ALTER TABLE combat_stats ADD COLUMN IF NOT EXISTS match_uuid VARCHAR(50) DEFAULT NULL;
 ALTER TABLE combat_stats ADD COLUMN IF NOT EXISTS team_name VARCHAR(100) DEFAULT NULL;
 ALTER TABLE combat_stats ADD COLUMN IF NOT EXISTS opponent_name VARCHAR(100) DEFAULT NULL;
 
--- Index pour les requêtes 5v5
+-- Index for 5v5 queries
 CREATE INDEX IF NOT EXISTS idx_match_uuid ON combat_stats(match_uuid);
 
--- Nettoyer les valeurs NULL dans game_mode
+-- Clean up NULL game_mode values
 UPDATE combat_stats SET game_mode = 'single' WHERE game_mode IS NULL OR game_mode = '';
 
 -- =====================================================
@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS `team_combat_state` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================
--- 8. VÉRIFICATION
+-- 8. CHECK
 -- =====================================================
 
 SELECT 'Tables créées/vérifiées:' as Status;

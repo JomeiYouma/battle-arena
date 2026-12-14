@@ -1,17 +1,17 @@
 /**
  * SIMULATION PAGE
- * Gestion des onglets et formulaires de simulation
+ * Simulation tabs and forms
  */
 
-// Configuration globale (sera initialisée par initSimulation)
+// Global settings (set by initSimulation)
 let NB_PERSONNAGES = 0;
 let NB_BLESSINGS = 0;
 let NB_MATCHUPS_CLASSIC = 0;
-let COMBATS_PER_SECOND_CLASSIC = 3600 / 3; // 3600 combats en 3 secondes (classique)
-let COMBATS_PER_SECOND_BLESSING = 3600 / 5; // 3600 combats en 5 secondes (bénédictions)
+let COMBATS_PER_SECOND_CLASSIC = 3600 / 3; // 3600 fights in 3 seconds (classic)
+let COMBATS_PER_SECOND_BLESSING = 3600 / 5; // 3600 fights in 5 seconds (blessings)
 let activateBlessingTab = false;
 
-// Loading screen pour les formulaires
+// Loading screen for the forms
 const loadingMessages = [
     "Préparation des combats...",
     "Les guerriers s'échauffent...",
@@ -26,7 +26,7 @@ let messageIndex = 0;
 let loadingInterval;
 
 /**
- * Formater le temps en secondes/minutes
+ * Format a duration in seconds/minutes
  */
 function formatTime(seconds) {
     if (seconds < 60) {
@@ -39,7 +39,7 @@ function formatTime(seconds) {
 }
 
 /**
- * Calculer le nombre de combats pour le mode bénédictions
+ * Number of fights in blessing mode
  */
 function calculateBlessingCombats() {
     const heroSelect = document.getElementById('hero_select').value;
@@ -47,24 +47,24 @@ function calculateBlessingCombats() {
     const opponentMode = document.getElementById('opponent_blessing_mode').value;
     const combatsPerMatchup = parseInt(document.getElementById('combats_count_blessing').value) || 10;
     
-    // Nombre de héros testés
+    // Heroes tested
     const nbHeroes = (heroSelect === 'all') ? NB_PERSONNAGES : 1;
     
-    // Nombre de bénédictions testées pour le héros
+    // Blessings tested for the hero
     const nbHeroBlessings = (blessingSelect === 'all') ? NB_BLESSINGS : 1;
     
-    // Nombre d'adversaires (tous sauf le héros lui-même)
+    // Opponents (every hero but itself)
     const nbOpponents = NB_PERSONNAGES - 1;
     
-    // Nombre de bénédictions adverses
+    // Opponent blessings
     const nbOpponentBlessings = (opponentMode === 'all') ? NB_BLESSINGS : 1;
     
-    // Total = héros * bénédictions_héros * adversaires * bénédictions_adverses * combats_par_matchup
+    // Total = heroes * hero_blessings * opponents * opponent_blessings * fights_per_matchup
     return nbHeroes * nbHeroBlessings * nbOpponents * nbOpponentBlessings * combatsPerMatchup;
 }
 
 /**
- * Mise à jour du total de combats en temps réel (classique)
+ * Live fight count (classic)
  */
 function updateClassicEstimate() {
     const combatsInput = document.getElementById('combats_count');
@@ -82,7 +82,7 @@ function updateClassicEstimate() {
 }
 
 /**
- * Mise à jour du total de combats en temps réel (bénédictions)
+ * Live fight count (blessings)
  */
 function updateBlessingEstimate() {
     const totalCombats = calculateBlessingCombats();
@@ -96,7 +96,7 @@ function updateBlessingEstimate() {
 }
 
 /**
- * Afficher l'écran de chargement
+ * Show the loading screen
  */
 function showLoading(totalCombats, isBlessing = false) {
     const overlay = document.getElementById('loadingOverlay');
@@ -106,17 +106,17 @@ function showLoading(totalCombats, isBlessing = false) {
     
     if (!overlay) return;
     
-    // Afficher le nombre de combats
+    // Fight count
     if (combatCountEl) combatCountEl.textContent = totalCombats.toLocaleString('fr-FR') + ' combats';
     
-    // Calculer et afficher le temps estimé
+    // Estimated duration
     const combatsPerSecond = isBlessing ? COMBATS_PER_SECOND_BLESSING : COMBATS_PER_SECOND_CLASSIC;
     const estimatedSeconds = totalCombats / combatsPerSecond;
     if (timeEstimateEl) timeEstimateEl.textContent = 'Temps estimé : ' + formatTime(estimatedSeconds);
     
     overlay.classList.add('active');
     
-    // Changer le message toutes les 2 secondes
+    // Rotate the message every 2 seconds
     loadingInterval = setInterval(() => {
         messageIndex = (messageIndex + 1) % loadingMessages.length;
         if (subtext) subtext.textContent = loadingMessages[messageIndex];
@@ -124,23 +124,23 @@ function showLoading(totalCombats, isBlessing = false) {
 }
 
 /**
- * Configuration des onglets
+ * Tabs
  */
 function setupTabs() {
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', function() {
-            // Désactiver tous les onglets
+            // Deactivate every tab
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             
-            // Activer l'onglet cliqué
+            // Activate the clicked tab
             this.classList.add('active');
             const tabId = 'tab-' + this.dataset.tab;
             document.getElementById(tabId).classList.add('active');
         });
     });
     
-    // Activer automatiquement l'onglet bénédiction si résultats présents
+    // Open the blessing tab when it has results
     if (activateBlessingTab) {
         const blessingBtn = document.querySelector('[data-tab="blessing"]');
         if (blessingBtn) blessingBtn.click();
@@ -148,16 +148,16 @@ function setupTabs() {
 }
 
 /**
- * Configuration des formulaires
+ * Forms
  */
 function setupForms() {
-    // Événement input sur le formulaire classique
+    // Input listener on the classic form
     const combatsInput = document.getElementById('combats_count');
     if (combatsInput) {
         combatsInput.addEventListener('input', updateClassicEstimate);
     }
     
-    // Attacher l'événement au formulaire classique
+    // Submit listener on the classic form
     const classicForm = document.querySelector('#tab-classic .simulation-form');
     if (classicForm) {
         classicForm.addEventListener('submit', function(e) {
@@ -167,7 +167,7 @@ function setupForms() {
         });
     }
     
-    // Attacher l'événement au formulaire bénédictions
+    // Submit listener on the blessing form
     const blessingForm = document.querySelector('#tab-blessing .simulation-form');
     if (blessingForm) {
         blessingForm.addEventListener('submit', function(e) {
@@ -176,7 +176,7 @@ function setupForms() {
         });
     }
     
-    // Événements pour mise à jour en temps réel du formulaire bénédictions
+    // Live updates for the blessing form
     const heroSelect = document.getElementById('hero_select');
     const blessingSelect = document.getElementById('blessing_select');
     const opponentMode = document.getElementById('opponent_blessing_mode');
@@ -189,12 +189,12 @@ function setupForms() {
 }
 
 /**
- * Initialiser la page de simulation
- * @param {Object} config - Configuration depuis PHP
- * @param {number} config.nbPersonnages - Nombre de personnages
- * @param {number} config.nbBlessings - Nombre de bénédictions
- * @param {number} config.nbMatchups - Nombre de matchups classiques
- * @param {boolean} config.hasBlessingResults - Si des résultats de bénédiction existent
+ * Initialise the simulation page
+ * @param {Object} config - Settings from PHP
+ * @param {number} config.nbPersonnages - Number of characters
+ * @param {number} config.nbBlessings - Number of blessings
+ * @param {number} config.nbMatchups - Number of classic matchups
+ * @param {boolean} config.hasBlessingResults - Whether blessing results exist
  */
 function initSimulation(config) {
     NB_PERSONNAGES = config.nbPersonnages || 0;
@@ -202,14 +202,13 @@ function initSimulation(config) {
     NB_MATCHUPS_CLASSIC = config.nbMatchups || (NB_PERSONNAGES * (NB_PERSONNAGES - 1)) / 2;
     activateBlessingTab = config.hasBlessingResults || false;
     
-    // Initialiser les composants
     setupTabs();
     setupForms();
     
-    // Initialiser les estimations
+    // Initial estimates
     updateClassicEstimate();
     updateBlessingEstimate();
 }
 
-// Exporter pour utilisation globale
+// Expose globally
 window.initSimulation = initSimulation;

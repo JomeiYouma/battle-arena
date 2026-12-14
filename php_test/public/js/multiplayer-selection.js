@@ -1,9 +1,9 @@
 /**
  * MULTIPLAYER SELECTION & QUEUE
- * Gestion de la sélection de héros et du système de queue 1v1
+ * Hero selection and the 1v1 queue
  */
 
-// Configuration globale (peut être définie par PHP avant le chargement du script)
+// Global settings (PHP may set them before this script loads)
 let API_BASE_PATH = window.API_BASE_PATH || '';
 
 let selectedHeroId = null;
@@ -14,10 +14,10 @@ let remainingTime = 30;
 let isInQueue = false;
 
 /**
- * Initialisation du système de sélection multiplayer
+ * Initialise multiplayer selection
  */
 function initMultiplayerSelection(apiBasePath) {
-    // Utilise le paramètre (si c'est une string), ou la variable globale définie par PHP, ou le fallback
+    // Use the argument (if a string), else the global set by PHP, else the fallback
     if (apiBasePath && typeof apiBasePath === 'string') {
         API_BASE_PATH = apiBasePath;
     } else if (!API_BASE_PATH) {
@@ -28,45 +28,45 @@ function initMultiplayerSelection(apiBasePath) {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
             
-            // Récupérer les valeurs du formulaire
+            // Read form values
             selectedHeroId = document.querySelector('input[name="hero_choice"]:checked')?.value;
             selectedBlessingId = document.querySelector('input[name="blessing_choice"]:checked')?.value || '';
             
-            // Récupérer le display name
+            // Display name
             let displayName = null;
             const displayNameInput = document.getElementById('playerName') || document.getElementById('displayName');
             if (displayNameInput) {
                 displayName = displayNameInput.value?.trim();
             }
             
-            // Valider sélection héros
+            // A hero must be selected
             if (!selectedHeroId) {
                 alert('Veuillez choisir un héros !');
                 return;
             }
             
-            // Récupérer les données du héros pour l'affichage
+            // Hero data for the preview
             const heroRadio = document.querySelector(`input[name="hero_choice"][value="${selectedHeroId}"]`);
             const heroRow = heroRadio?.closest('.hero-row');
             const heroImg = heroRow?.querySelector('img')?.src || '../../public/media/heroes/placeholder.png';
             const heroType = heroRow?.querySelector('.type-badge')?.textContent || 'Hero';
             const heroName = heroRow?.querySelector('h4')?.textContent || 'Unknown';
             
-            // Si pas de nom, utiliser le nom du héros par défaut
+            // No name given: default to the hero's name
             if (!displayName) {
                 displayName = heroName;
             }
             
-            // Afficher l'aperçu dans la queue
+            // Preview on the queue screen
             document.getElementById('previewImg').src = heroImg;
             document.getElementById('previewName').textContent = displayName;
             document.getElementById('previewType').textContent = heroType + ' (' + heroName + ')';
             
-            // Basculer vers l'écran de queue
+            // Switch to the queue screen
             document.querySelector('.select-screen').style.display = 'none';
             document.getElementById('queueScreen').style.display = 'block';
             
-            // Démarrer compte à rebours
+            // Start the countdown
             remainingTime = 30;
             document.getElementById('countdown').textContent = remainingTime;
             
@@ -75,14 +75,14 @@ function initMultiplayerSelection(apiBasePath) {
                 document.getElementById('countdown').textContent = Math.max(0, remainingTime);
             }, 1000);
             
-            // Rejoindre la queue via API
+            // Join the queue through the API
             joinQueue(selectedHeroId, displayName, selectedBlessingId);
         });
     }
 }
 
 /**
- * Rejoindre la queue de matchmaking
+ * Join the matchmaking queue
  */
 function joinQueue(heroId, displayName, blessingId) {
     let body = 'hero_id=' + encodeURIComponent(heroId) + '&display_name=' + encodeURIComponent(displayName);
@@ -99,10 +99,10 @@ function joinQueue(heroId, displayName, blessingId) {
     .then(r => r.json())
     .then(data => {
         if (data.status === 'matched') {
-            // Match trouvé immédiatement !
+            // Matched immediately
             goToMatch(data.matchId);
         } else if (data.status === 'waiting') {
-            // En attente, commencer le polling
+            // Waiting: start polling
             isInQueue = true;
             updateQueueInfo(data.queue_count || 0);
             queuePollInterval = setInterval(pollQueueStatus, 2000);
@@ -118,7 +118,7 @@ function joinQueue(heroId, displayName, blessingId) {
 }
 
 /**
- * Polling du statut de la queue
+ * Poll queue status
  */
 function pollQueueStatus() {
     fetch(API_BASE_PATH + '?action=poll_queue', {
@@ -127,7 +127,7 @@ function pollQueueStatus() {
     .then(r => r.json())
     .then(data => {
         if (data.status === 'matched' || data.status === 'timeout') {
-            // Match trouvé (PvP ou bot après timeout)
+            // Match found (PvP, or a bot after the timeout)
             goToMatch(data.matchId);
         } else if (data.status === 'waiting') {
             updateQueueInfo(data.queue_count || 0);
@@ -141,20 +141,20 @@ function pollQueueStatus() {
 }
 
 /**
- * Redirection vers le match
+ * Redirect to the match
  */
 function goToMatch(matchId) {
-    // Arrêter les intervals
+    // Stop intervals
     if (queuePollInterval) clearInterval(queuePollInterval);
     if (countdownInterval) clearInterval(countdownInterval);
     
-    // Rediriger vers le combat (utilise APP_BASE_PATH si disponible)
+    // Go to the combat page (uses APP_BASE_PATH when set)
     const basePath = window.APP_BASE_PATH || '/nodeTest2/mood-checker/php_test/app/';
     window.location.href = basePath + 'game/multiplayer-combat?match_id=' + matchId;
 }
 
 /**
- * Mise à jour des infos de queue
+ * Update queue info
  */
 function updateQueueInfo(count) {
     const queueInfo = document.getElementById('queueInfo');
@@ -170,7 +170,7 @@ function updateQueueInfo(count) {
 }
 
 /**
- * Afficher une erreur dans la queue
+ * Show an error on the queue screen
  */
 function showQueueError(message) {
     if (countdownInterval) clearInterval(countdownInterval);
@@ -187,13 +187,13 @@ function showQueueError(message) {
 }
 
 /**
- * Annuler la recherche et quitter la queue
+ * Cancel matchmaking and leave the queue
  */
 function cancelQueue() {
     if (countdownInterval) clearInterval(countdownInterval);
     if (queuePollInterval) clearInterval(queuePollInterval);
     
-    // Informer le serveur qu'on quitte la queue
+    // Tell the server we are leaving
     if (isInQueue) {
         fetch(API_BASE_PATH + '?action=leave_queue', {
             method: 'POST',
@@ -202,12 +202,12 @@ function cancelQueue() {
         isInQueue = false;
     }
     
-    // Retour à la sélection
+    // Back to selection
     document.getElementById('queueScreen').style.display = 'none';
     document.querySelector('.select-screen').style.display = 'block';
     
     selectedHeroId = null;
 }
 
-// Initialisation au chargement du DOM
+// Initialise on DOMContentLoaded
 document.addEventListener('DOMContentLoaded', initMultiplayerSelection);

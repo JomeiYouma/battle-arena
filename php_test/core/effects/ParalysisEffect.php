@@ -1,6 +1,6 @@
 <?php
 /**
- * ParalysisEffect - Bloque l'action 50% du temps
+ * ParalysisEffect - Blocks the action 50% of the time
  */
 class ParalysisEffect extends StatusEffect {
     

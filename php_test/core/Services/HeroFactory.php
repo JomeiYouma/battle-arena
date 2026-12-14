@@ -1,5 +1,5 @@
 <?php
-/** HEROFACTORY - Convertit Hero (BDD) en Personnage (jeu) */
+/** HEROFACTORY - Converts a Hero (database) into a Personnage (game) */
 
 require_once __DIR__ . '/../Models/Hero.php';
 
@@ -8,19 +8,17 @@ class HeroFactory {
     public static function createFromModel(Hero $heroModel): Personnage {
         $className = $heroModel->getType();
         
-        // Vérifier que la classe existe
         $classFile = __DIR__ . '/../heroes/' . $className . '.php';
         if (!file_exists($classFile)) {
-            throw new Exception("Classe de héros non trouvée: $className");
+            throw new Exception("Hero class not found: $className");
         }
         
         require_once $classFile;
         
         if (!class_exists($className)) {
-            throw new Exception("Classe $className n'existe pas");
+            throw new Exception("Class $className does not exist");
         }
         
-        // Instancier avec les paramètres
         return new $className(
             $heroModel->getPv(),
             $heroModel->getAtk(),
@@ -31,14 +29,14 @@ class HeroFactory {
     }
     
     /**
-     * Crée depuis un tableau (pour compatibilité JSON)
+     * Create from an array (JSON compatibility)
      */
     public static function createFromArray(array $data): Personnage {
         $className = $data['type'];
         
         $classFile = __DIR__ . '/../heroes/' . $className . '.php';
         if (!file_exists($classFile)) {
-            throw new Exception("Classe de héros non trouvée: $className");
+            throw new Exception("Hero class not found: $className");
         }
         
         require_once $classFile;

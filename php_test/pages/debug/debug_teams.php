@@ -1,5 +1,5 @@
 <?php
-/** DEBUG_TEAMS - Test données équipes */
+/** DEBUG_TEAMS - Team data check */
 
 require_once __DIR__ . '/../../includes/autoload.php';
 

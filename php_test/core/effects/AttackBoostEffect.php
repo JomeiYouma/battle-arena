@@ -1,5 +1,5 @@
 <?php
-/** ATTACKBOOSTEFFECT - Boost ATK temporaire */
+/** ATTACKBOOSTEFFECT - Temporary ATK boost */
 
 require_once __DIR__ . '/../StatusEffect.php';
 
@@ -14,11 +14,11 @@ class AttackBoostEffect extends StatusEffect {
     }
     
     public function resolveDamage(Personnage $target): ?array {
-        return null; // Pas de dégâts associés
+        return null; // No damage
     }
     
     public function resolveStats(Personnage $target): ?array {
-        return null; // Les stats sont modifiées au moment de l'application/suppression
+        return null; // Stats change on apply/remove, not per turn
     }
     
     public function onApply(Personnage $character): void {
@@ -27,7 +27,7 @@ class AttackBoostEffect extends StatusEffect {
     }
     
     public function onTurnEnd(Personnage $character): void {
-        // Rien à faire chaque tour
+        // Nothing to do each turn
     }
     
     public function onRemove(Personnage $character): void {

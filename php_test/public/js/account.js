@@ -1,23 +1,23 @@
 /**
  * ACCOUNT PAGE
- * Gestion des onglets et fonctionnalités du compte utilisateur
+ * Tabs and features of the user account page
  */
 
 /**
- * Changer d'onglet (appelé depuis un événement onclick)
- * @param {string} tabName - Nom de l'onglet
+ * Switch tab (called from an onclick handler)
+ * @param {string} tabName - Tab name
  */
 function switchTab(tabName) {
     switchTabDirect(tabName, event.target);
 }
 
 /**
- * Changer d'onglet directement avec un élément bouton
- * @param {string} tabName - Nom de l'onglet
- * @param {HTMLElement} buttonElement - Élément bouton cliqué
+ * Switch tab given the button element
+ * @param {string} tabName - Tab name
+ * @param {HTMLElement} buttonElement - Clicked button element
  */
 function switchTabDirect(tabName, buttonElement) {
-    // Masquer tous les tabs
+    // Hide every tab
     document.querySelectorAll('.tab-content').forEach(tab => {
         tab.classList.remove('active');
     });
@@ -25,7 +25,7 @@ function switchTabDirect(tabName, buttonElement) {
         btn.classList.remove('active');
     });
     
-    // Afficher le tab sélectionné
+    // Show the selected tab
     const tabElement = document.getElementById(tabName + '-tab');
     if (tabElement) {
         tabElement.classList.add('active');
@@ -36,35 +36,35 @@ function switchTabDirect(tabName, buttonElement) {
 }
 
 /**
- * Confirmer la suppression d'une équipe
- * @param {string} teamName - Nom de l'équipe à supprimer
- * @returns {boolean} - True si confirmé
+ * Confirm team deletion
+ * @param {string} teamName - Name of the team to delete
+ * @returns {boolean} - True if confirmed
  */
 function confirmDelete(teamName) {
     return confirm(`Êtes-vous sûr de vouloir supprimer l'équipe "${teamName}" ?`);
 }
 
 /**
- * Initialiser la page de compte
- * @param {Object} config - Configuration depuis PHP
- * @param {string} config.postTabToSelect - Onglet à sélectionner après une action POST
+ * Initialise the account page
+ * @param {Object} config - Settings from PHP
+ * @param {string} config.postTabToSelect - Tab to select after a POST action
  */
 function initAccountPage(config = {}) {
-    // Initialiser le système de tooltip
+    // Tooltips
     if (typeof initializeTooltipSystem === 'function') {
         initializeTooltipSystem();
     }
     
-    // Priorité 1: Paramètre ?tab= dans l'URL
+    // Priority 1: ?tab= URL parameter
     const urlTab = new URLSearchParams(window.location.search).get('tab');
-    // Priorité 2: Action POST (ajouter un héros -> teams)
+    // Priority 2: POST action (adding a hero -> teams)
     const postTabToSelect = config.postTabToSelect || '';
     
     const tabToSelect = urlTab || postTabToSelect || 'stats';
     const validTabs = ['stats', 'stats5v5', 'teams'];
     
     if (validTabs.includes(tabToSelect)) {
-        // Trouver le bon bouton
+        // Find the matching button
         const buttons = document.querySelectorAll('.tab-button');
         const tabIndex = validTabs.indexOf(tabToSelect);
         if (buttons[tabIndex]) {
@@ -73,7 +73,7 @@ function initAccountPage(config = {}) {
     }
 }
 
-// Exporter pour utilisation globale
+// Expose globally
 window.switchTab = switchTab;
 window.switchTabDirect = switchTabDirect;
 window.confirmDelete = confirmDelete;

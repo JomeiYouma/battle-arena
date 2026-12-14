@@ -1,5 +1,5 @@
 <?php
-/** MATCHQUEUE - Gestion file d'attente multijoueur via BDD */
+/** MATCHQUEUE - Database-backed multiplayer matchmaking queue */
 
 require_once __DIR__ . '/Database.php';
 
@@ -18,27 +18,27 @@ class MatchQueue {
     }
 
     /**
-     * Ajoute un joueur à la queue ou trouve un match existant
+     * Add a player to the queue, or find an existing match
      */
     public function findMatch($sessionId, $heroData, $displayName = null, $userId = null, $blessingId = null) {
         $displayName = $displayName ?? $heroData['name'];
         $now = time();
         
-        // 1. Nettoyer les entrées expirées
+        // 1. Purge expired entries
         $this->cleanExpiredEntries();
         
-        // 2. Vérifier si on est déjà dans la queue (et update timestamp)
+        // 2. Already in the queue? Refresh the timestamp
         $stmt = $this->db->prepare("SELECT id FROM match_queue WHERE session_id = :session_id");
         $stmt->execute(['session_id' => $sessionId]);
         $existing = $stmt->fetch();
         
         if ($existing) {
-            // Mise à jour du heartbeat
+            // Heartbeat update
             $stmt = $this->db->prepare("UPDATE match_queue SET joined_at = NOW() WHERE session_id = :session_id");
             $stmt->execute(['session_id' => $sessionId]);
         }
         
-        // 3. Chercher un adversaire (le premier qui n'est pas nous)
+        // 3. Look for an opponent (the first entry that is not us)
         $stmt = $this->db->prepare("
             SELECT * FROM match_queue 
             WHERE session_id != :session_id 
@@ -49,18 +49,18 @@ class MatchQueue {
         $opponent = $stmt->fetch();
         
         if ($opponent) {
-            // MATCH TROUVÉ !
+            // MATCH FOUND
             $opponentHeroData = json_decode($opponent->hero_data, true);
             
-            // Retirer l'adversaire de la queue
+            // Remove the opponent from the queue
             $stmt = $this->db->prepare("DELETE FROM match_queue WHERE id = :id");
             $stmt->execute(['id' => $opponent->id]);
             
-            // Retirer le joueur actuel de la queue
+            // Remove the current player from the queue
             $stmt = $this->db->prepare("DELETE FROM match_queue WHERE session_id = :session_id");
             $stmt->execute(['session_id' => $sessionId]);
             
-            // Créer le fichier de match
+            // Create the match file
             $matchId = uniqid('match_');
             $matchData = [
                 'id' => $matchId,
@@ -98,7 +98,7 @@ class MatchQueue {
             return ['status' => 'matched', 'matchId' => $matchId];
             
         } else {
-            // PAS D'ADVERSAIRE, S'AJOUTER À LA QUEUE
+            // NO OPPONENT: JOIN THE QUEUE
             if (!$existing) {
                 $stmt = $this->db->prepare("
                     INSERT INTO match_queue (session_id, user_id, hero_data, display_name, blessing_id)
@@ -118,13 +118,13 @@ class MatchQueue {
     }
 
     /**
-     * Vérifie si un match a été créé pour ce joueur
+     * Check whether a match was created for this player
      */
     public function checkMatchStatus($sessionId) {
         $now = time();
         
-        // 1. Balayer les fichiers matches pour voir si notre session y est
-        // Exclure les matchs 5v5 (ils utilisent match_5v5_*)
+        // 1. Scan match files for our session
+        // Skip 5v5 matches (they use match_5v5_*)
         $files = glob($this->matchesDir . 'match_*.json');
         foreach ($files as $file) {
             // Skip 5v5 match files
@@ -144,7 +144,7 @@ class MatchQueue {
             }
         }
         
-        // 2. Vérifier si le joueur est dans la queue et si timeout atteint
+        // 2. Is the player still queued, and has the timeout elapsed?
         $stmt = $this->db->prepare("
             SELECT *, TIMESTAMPDIFF(SECOND, joined_at, NOW()) as time_in_queue 
             FROM match_queue 
@@ -157,11 +157,11 @@ class MatchQueue {
             $timeInQueue = (int)$entry->time_in_queue;
             
             if ($timeInQueue >= $this->timeoutSeconds) {
-                // Créer un match bot
+                // Create a match against a bot
                 $matchId = uniqid('match_');
                 $heroData = json_decode($entry->hero_data, true);
                 
-                // Sélectionner un ennemi aléatoire depuis la BDD
+                // Pick a random enemy from the database
                 require_once __DIR__ . '/Services/HeroManager.php';
                 require_once __DIR__ . '/Models/Hero.php';
                 $heroManager = new HeroManager();
@@ -202,7 +202,7 @@ class MatchQueue {
                 
                 file_put_contents($this->matchesDir . $matchId . '.json', json_encode($matchData, JSON_PRETTY_PRINT));
                 
-                // Retirer de la queue
+                // Remove from the queue
                 $stmt = $this->db->prepare("DELETE FROM match_queue WHERE session_id = :session_id");
                 $stmt->execute(['session_id' => $sessionId]);
                 
@@ -217,7 +217,7 @@ class MatchQueue {
     }
     
     /**
-     * Obtient le nombre de joueurs en queue
+     * Number of queued players
      */
     public function getQueueCount(): int {
         $this->cleanExpiredEntries();
@@ -229,7 +229,7 @@ class MatchQueue {
     }
     
     /**
-     * Retire un joueur de la queue
+     * Remove a player from the queue
      */
     public function removeFromQueue($sessionId): void {
         $stmt = $this->db->prepare("DELETE FROM match_queue WHERE session_id = :session_id");
@@ -237,7 +237,7 @@ class MatchQueue {
     }
     
     /**
-     * Nettoie les entrées expirées (plus vieilles que timeoutSeconds * 2)
+     * Purge expired entries (older than timeoutSeconds * 2)
      */
     private function cleanExpiredEntries(): void {
         $stmt = $this->db->prepare("
@@ -248,7 +248,7 @@ class MatchQueue {
     }
     
     /**
-     * Vide complètement la queue (pour debug)
+     * Empty the whole queue (debug)
      */
     public function clearQueue(): void {
         $this->db->exec("TRUNCATE TABLE match_queue");

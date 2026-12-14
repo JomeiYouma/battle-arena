@@ -1,6 +1,6 @@
 /* ===== SHARED SELECTION SCREEN STYLES ===== */
-/* Utilisé par: single_player.css et multiplayer.css */
-/* Contient les styles communs pour la sélection des héros et bénédictions */
+/* Used by single_player.css and multiplayer.css */
+/* Common styles for hero and blessing selection */
 
 /* Selection screen layout */
 .selection-columns {
@@ -19,7 +19,7 @@
     padding: 15px;
 }
 
-/* Colonne Héros */
+/* Heroes column */
 .heroes-column {
     border: 2px solid rgba(255, 140, 0, 0.4);
     box-shadow: 0 0 15px rgba(255, 140, 0, 0.2);
@@ -32,7 +32,7 @@
     margin-bottom: 12px;
 }
 
-/* Colonne Bénédictions */
+/* Blessings column */
 .blessings-column {
     border: 2px solid rgba(138, 43, 226, 0.4);
     box-shadow: 0 0 15px rgba(138, 43, 226, 0.2);
@@ -140,7 +140,7 @@
     margin: 4px 0 0 0;
 }
 
-/* Différencier les rows héros et bénédictions */
+/* Distinguish hero rows from blessing rows */
 .blessing-row .hero-row-content {
     border-left: 3px solid rgba(138, 43, 226, 0.5);
 }
@@ -149,7 +149,7 @@
     border-left-color: rgba(138, 43, 226, 0.8);
 }
 
-/* Capacités des héros */
+/* Hero abilities */
 .hero-abilities {
     display: flex;
     flex-wrap: wrap;

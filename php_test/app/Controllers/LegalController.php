@@ -1,12 +1,12 @@
 <?php
 /**
- * LEGALCONTROLLER - Pages légales
+ * LEGALCONTROLLER - Legal pages
  */
 
 class LegalController extends Controller {
     
     /**
-     * Page mentions légales
+     * Legal notice page
      */
     public function index(): void {
         $data = [

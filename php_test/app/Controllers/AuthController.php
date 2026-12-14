@@ -1,15 +1,15 @@
 <?php
 /**
- * AUTHCONTROLLER - Gestion de l'authentification (login, register, logout)
+ * AUTHCONTROLLER - Authentication (login, register, logout)
  */
 
 class AuthController extends Controller {
     
     /**
-     * Afficher le formulaire de connexion
+     * Show the login form
      */
     public function showLogin(): void {
-        // Rediriger si déjà connecté
+        // Redirect if already logged in
         if (User::isLoggedIn()) {
             $this->redirect('/account');
         }
@@ -28,10 +28,10 @@ class AuthController extends Controller {
     }
     
     /**
-     * Traiter la connexion
+     * Handle login
      */
     public function login(): void {
-        // Rediriger si déjà connecté
+        // Redirect if already logged in
         if (User::isLoggedIn()) {
             $this->redirect('/account');
         }
@@ -67,10 +67,10 @@ class AuthController extends Controller {
     }
     
     /**
-     * Afficher le formulaire d'inscription
+     * Show the registration form
      */
     public function showRegister(): void {
-        // Rediriger si déjà connecté
+        // Redirect if already logged in
         if (User::isLoggedIn()) {
             $this->redirect('/account');
         }
@@ -89,10 +89,10 @@ class AuthController extends Controller {
     }
     
     /**
-     * Traiter l'inscription
+     * Handle registration
      */
     public function register(): void {
-        // Rediriger si déjà connecté
+        // Redirect if already logged in
         if (User::isLoggedIn()) {
             $this->redirect('/account');
         }
@@ -132,7 +132,7 @@ class AuthController extends Controller {
     }
     
     /**
-     * Déconnexion
+     * Log out
      */
     public function logout(): void {
         User::logout();

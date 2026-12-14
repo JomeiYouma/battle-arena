@@ -1,5 +1,5 @@
 <?php
-/** STATUSEFFECT - Classe abstraite pour les effets de statut */
+/** STATUSEFFECT - Abstract base class for status effects */
 
 abstract class StatusEffect {
     protected string $name;
@@ -23,8 +23,8 @@ abstract class StatusEffect {
     public function getDamagePerTurn(): int { return $this->damagePerTurn; }
 
     /**
-     * Retourne une description de l'effet pour l'UI
-     * À surcharger dans les classes enfants pour plus de détails
+     * Effect description for the UI.
+     * Override in subclasses for more detail
      */
     public function getDescription(): string {
         $desc = $this->name;
@@ -57,10 +57,10 @@ abstract class StatusEffect {
         return false;
     }
 
-    // Phase dégâts (brûlure, poison) - retourne ['log', 'damage', 'emoji'] ou null
+    // Damage phase (burn, poison) - returns ['log', 'damage', 'emoji'] or null
     abstract public function resolveDamage(Personnage $target): ?array;
 
-    // Phase stats (buffs, debuffs) - retourne ['log', 'statChanges', 'emoji'] ou null
+    // Stats phase (buffs, debuffs) - returns ['log', 'statChanges', 'emoji'] or null
     abstract public function resolveStats(Personnage $target): ?array;
 
     public function onActivate(Personnage $target): string {
