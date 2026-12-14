@@ -1,332 +1,144 @@
-# 🎮 Multiplayer Rebuild - Visual Architecture
+# Architecture
 
-## System Flow
+Horus Battle Arena is a plain PHP application: a small MVC layer serves the
+pages, a JSON endpoint drives the multiplayer screens, and a set of game engine
+classes resolves the fights. Everything lives under `php_test/`.
 
-```
-┌────────────────────────────────────────────────────────────────────┐
-│                    MOOD CHECKER - MULTIPLAYER MODE                 │
-└────────────────────────────────────────────────────────────────────┘
-
-                            ┌─────────────────┐
-                            │  START GAME     │
-                            └────────┬────────┘
-                                     │
-                    ┌────────────────▼────────────────┐
-                    │   HERO SELECTION SCREEN         │
-                    │  (Grid layout, clickable cards) │
-                    └────────────────┬────────────────┘
-                                     │
-                                     ▼
-                    ┌────────────────────────────────┐
-                    │   JOIN QUEUE                   │
-                    │   (Player added to queue)      │
-                    └────────────────┬───────────────┘
-                                     │
-                    ┌────────────────▼───────────────┐
-                    │   QUEUE SCREEN                 │
-                    │   ⏳ Countdown: 30s → 0s       │
-                    │   [Annuler la Recherche]       │
-                    └────────────────┬───────────────┘
-                                     │
-                ┌────────────────────┴──────────────────────┐
-                │                                            │
-                ▼                                            ▼
-    ┌──────────────────────┐               ┌──────────────────────┐
-    │ SCENARIO A:          │               │ SCENARIO B:          │
-    │ PLAYER JOINS (< 30s) │               │ TIMEOUT (= 30s)      │
-    │ ✅ Matched           │               │ ✅ Bot Created       │
-    └──────┬───────────────┘               └──────┬───────────────┘
-           │                                       │
-           │    (poll_status returns 'matched')    │
-           │    (poll_status returns 'timeout')    │
-           │                                       │
-           └─────────────────┬─────────────────────┘
-                             │
-                   ┌─────────▼─────────┐
-                   │  START COMBAT     │
-                   │  (Initialize      │
-                   │   match state)    │
-                   └─────────┬─────────┘
-                             │
-                   ┌─────────▼────────────────┐
-                   │  COMBAT ARENA            │
-                   │  ┌─────────────────────┐ │
-                   │  │ Turn 1, 2, 3, ...   │ │
-                   │  │ [Stats] VS [Stats]  │ │
-                   │  │ 🧙‍♂️  VS  🗡️ │
-                   │  │ Battle Log          │ │
-                   │  │ [Act1] [Act2]...    │ │
-                   │  └─────────────────────┘ │
-                   └─────────┬────────────────┘
-                             │
-            ┌────────────────┴────────────────┐
-            │ Player Submits Action           │
-            │ Bot auto-generates if PvB       │
-            │ Both actions → Turn Resolution  │
-            │ Update HP/Stats/Log             │
-            └────────────────┬────────────────┘
-                             │
-                    ┌────────▼─────────┐
-                    │  Repeat until    │
-                    │  Victory/Defeat  │
-                    └────────┬─────────┘
-                             │
-                   ┌─────────▼──────────┐
-                   │  GAME OVER         │
-                   │  "VICTOIRE!" or    │
-                   │  "DÉFAITE..."      │
-                   │  [Menu Principal]  │
-                   └────────────────────┘
-```
-
----
-
-## API Communication
+## Request flow
 
 ```
-CLIENT (JavaScript)              SERVER (PHP/API)
-────────────────────────────────────────────────────
-
-selectHero('id')
-    ├─ POST api.php?action=join_queue
-    │                  ├─ Add to queue
-    │                  ├─ Check for match
-    │                  └─ return {status: 'matched'} or 'waiting'
-    │
-    ├─ startPollingQueue()
-    │    (every 2 seconds)
-    │
-    ├─ GET api.php?action=poll_status
-    │                  ├─ Check queue.json
-    │                  ├─ Check matches/*.json
-    │                  ├─ If timeout: create bot, return {status: 'timeout'}
-    │                  ├─ If matched: return {status: 'matched', matchId: 'X'}
-    │                  └─ Otherwise: return {status: 'waiting'}
-    │
-    ├─ startCombat()
-    │
-    ├─ updateCombatState()
-    │    (every 2 seconds)
-    │
-    ├─ GET api.php?action=poll_status&match_id=X
-    │                  ├─ Load match state
-    │                  ├─ Load combat state
-    │                  └─ return {turn, me, opponent, logs, waiting_for_me, etc}
-    │
-    ├─ USER CLICKS ACTION
-    │
-    ├─ POST api.php?action=submit_move
-    │                  ├─ Record player action
-    │                  ├─ If bot match: generate bot action
-    │                  ├─ If both actions: resolve turn
-    │                  ├─ Save match state
-    │                  └─ return {status: 'ok'}
-    │
-    └─ [Repeat until game over]
+Browser
+  │
+  ├── GET/POST /php_test/app/...        Apache rewrites to app/index.php (.htaccess)
+  │       │
+  │       ├── Router            config/routes.php  ('METHOD /path' => [Controller, action])
+  │       ├── Controller        app/Controllers/*Controller.php
+  │       └── View              views/<section>/<page>.php inside views/layouts/main.php
+  │
+  └── GET/POST /php_test/app/api?action=...
+          │
+          └── ApiController     includes api.php, which answers in JSON
 ```
 
----
+The base path `/nodeTest2/mood-checker/php_test/app` is hard-coded in
+`app/index.php` and passed to the router; `View::url()` and `View::asset()`
+build links from it.
 
-## File Structure
+### Routes
 
-```
-mood-checker/
-├── .github/
-│   └── workflows/
-│       └── deploy.yml ⭐ NEW
-│
-├── php_test/
-│   ├── index.php (unchanged)
-│   ├── single_player.php (unchanged)
-│   ├── multi_player.php ✏️ MODIFIED
-│   ├── api.php ✏️ MODIFIED
-│   ├── style.css ✏️ MODIFIED
-│   │
-│   ├── classes/
-│   │   ├── MatchQueue.php ✏️ MODIFIED
-│   │   ├── MultiCombat.php ✏️ MODIFIED
-│   │   ├── AutoCombat.php (unchanged)
-│   │   ├── Combat.php (unchanged)
-│   │   ├── Personnage.php (unchanged)
-│   │   ├── [Hero classes] (unchanged)
-│   │   └── effects/ (unchanged)
-│   │
-│   ├── data/
-│   │   ├── queue.json (runtime)
-│   │   └── matches/
-│   │       ├── match_*.json (runtime)
-│   │       └── match_*.state (runtime)
-│   │
-│   ├── media/ (unchanged)
-│   └── [other files] (unchanged)
-│
-├── .git/ (existing)
-├── DEPLOY_SETUP.md ⭐ NEW
-├── MULTIPLAYER_REBUILD.md ⭐ NEW
-├── README_MULTIPLAYER.md ⭐ NEW
-└── IMPLEMENTATION_CHECKLIST.md ⭐ NEW
-```
+| Method | Route | Controller | Purpose |
+|--------|-------|------------|---------|
+| GET/POST | `/` | `HomeController::index` | Main menu (mode choice) |
+| GET/POST | `/login`, `/register` | `AuthController` | Authentication |
+| POST | `/logout` | `AuthController::logout` | Log out |
+| GET | `/account` | `AccountController::index` | Stats, history, teams, leaderboard |
+| POST | `/account/team/*` | `AccountController` | Create/delete teams, add/remove heroes |
+| GET/POST | `/game/single` | `GameController::singlePlayer` | Solo fight |
+| GET | `/game/multiplayer` | `GameController::multiplayer` | 1v1 / 5v5 menu |
+| GET/POST | `/game/multiplayer-selection` | `GameController::multiplayerSelection` | 1v1 hero pick + queue |
+| GET/POST | `/game/5v5-selection` | `GameController::selection5v5` | 5v5 team pick + queue |
+| GET/POST | `/game/multiplayer-combat` | `GameController::multiplayerCombat` | Multiplayer fight screen |
+| GET/POST | `/game/simulation` | `GameController::simulation` | Balancing simulator |
+| GET/POST | `/api` | `ApiController::handle` | JSON API (see below) |
+| GET | `/legal` | `LegalController::index` | Legal notice and credits |
+| GET | `/debug` | `DebugController::index` | Redirects to `pages/debug/debug.php` (admins only) |
 
----
+`pages/` holds the pages from before the MVC migration. The auth and account
+pages only redirect to their MVC routes; the admin hero editor and the debug
+tools are still served from there.
 
-## Screen Mockups
+## Game engine (`core/`)
 
-### HERO SELECTION
-```
-╔════════════════════════════════════╗
-║  Choisissez votre Champion         ║
-║                                    ║
-║  ┌──────┐ ┌──────┐ ┌──────┐       ║
-║  │ Hero1│ │ Hero2│ │ Hero3│ ...  ║
-║  │ PV:50│ │ PV:40│ │ PV:60│       ║
-║  │ ATK:8│ │ATK:10│ │ATK:6 │       ║
-║  └──────┘ └──────┘ └──────┘       ║
-║                                    ║
-║  [More heroes below]               ║
-╚════════════════════════════════════╝
-```
+- `Personnage` is the abstract base for every hero: stats (HP, ATK, DEF capped
+  at 50, speed), PP per action, temporary buffs, status effects and blessings.
+  The eight subclasses in `core/heroes/` define their actions through
+  `getAvailableActions()`.
+- `StatusEffect` subclasses in `core/effects/` implement damage-over-time,
+  stat changes, paralysis, immunity, delayed explosions and damage links.
+- `Blessing` subclasses in `core/blessings/` hook into stat calculation, random
+  rolls, incoming damage, effect durations and turn start/end, and can add
+  actions of their own.
+- `Combat` runs a solo fight. One turn goes through these phases:
+  1. blessing `onTurnStart` hooks,
+  2. effect damage on the faster fighter, then
+  3. on the slower one,
+  4. effect stat changes on the faster fighter, then
+  5. on the slower one,
+  6. action of the faster fighter, then
+  7. action of the slower one.
 
-### QUEUE WAITING
-```
-╔════════════════════════════════════╗
-║                                    ║
-║        ⏳  LOADER  ⏳               ║
-║                                    ║
-║   Recherche d'adversaire...        ║
-║   En attente d'un digne opposant..║
-║                                    ║
-║  Timeout dans 25s 🔴              ║
-║                                    ║
-║  Un combat contre un bot débutera  ║
-║  si personne ne se présente        ║
-║                                    ║
-║    [Annuler la Recherche]          ║
-║                                    ║
-╚════════════════════════════════════╝
-```
+  Each phase records entries in `turnActions`, which the front end replays as
+  animations (`public/js/combat-animations.js`).
+- `MultiCombat` extends `Combat` for 1v1: both players submit an action and
+  `resolveMultiTurn()` resolves them with the same phases. `getStateForUser()`
+  builds the JSON state seen by each player.
+- `TeamCombat` extends `MultiCombat` for 5v5: two teams of five heroes,
+  switches resolved before any other action, forced switch when the active
+  hero dies, and the fight ends when a whole team is down.
+- `AutoCombat` plays AI against AI for the simulator.
+- `Services/HeroManager` and `Models/Hero` read heroes from the database;
+  `Services/HeroFactory` turns a database row into a `Personnage`;
+  `Services/TeamManager` handles 5v5 teams.
 
-### COMBAT ARENA
-```
-╔════════════════════════════════════╗
-║         ⚔️  TOUR 1  ⚔️              ║
-║                                    ║
-║ ┌────────────┐      ┌────────────┐ ║
-║ │ Moi        │      │ Adversaire │ ║
-║ │ Guerrier   │      │ Magicien   │ ║
-║ │ [██████▒▒] │      │ [████░░░░░]│ ║
-║ │ 45/50      │      │ 30/60      │ ║
-║ └────────────┘      └────────────┘ ║
-║                                    ║
-║        🧙‍♂️    VS    🗡️        ║
-║                                    ║
-║  ╔════ BATTLE LOG ════╗            ║
-║  ║ Turn 1 commenced   ║            ║
-║  ║ Moi used Attack!   ║            ║
-║  ║ Deals 8 DMG!       ║            ║
-║  ║ Adversaire Heals!  ║            ║
-║  ╚════════════════════╝            ║
-║                                    ║
-║   [⚔️ Attack] [💖 Heal]            ║
-║                                    ║
-╚════════════════════════════════════╝
-```
+## Multiplayer
 
-### VICTORY
-```
-╔════════════════════════════════════╗
-║                                    ║
-║          ✨ VICTOIRE ! ✨          ║
-║                                    ║
-║    Vous avez vaincu l'adversaire!  ║
-║                                    ║
-║      [Menu Principal]              ║
-║                                    ║
-╚════════════════════════════════════╝
-```
+### Matchmaking
 
----
+- **1v1** (`MatchQueue`, table `match_queue`): `join_queue` either pairs the
+  player with someone already waiting or adds them to the queue. The client
+  polls `poll_queue` every 2 seconds; after 30 seconds without an opponent the
+  server creates a match against a bot.
+- **5v5** (file `data/queue_5v5.json`): `join_queue_5v5` adds the team to the
+  file and the client polls `poll_queue_5v5` every second. Entries older than
+  two minutes are dropped. After 30 seconds without an opponent, the client
+  calls `force_bot_match_5v5` to fight a random bot team.
 
-## Key Improvements
+A match is stored as `data/matches/<match_id>.json` (players, actions of the
+current turn, last poll times, winner) plus `<match_id>.state`, the serialized
+combat object. The `.json` file is locked with `flock` while a request updates
+the match.
 
-| Before | After |
-|--------|-------|
-| Basic queue system | ✅ 30-second countdown display |
-| No bot fallback | ✅ Auto bot creation on timeout |
-| No opponent type info | ✅ Bot vs Player identification |
-| Basic styling | ✅ Unified dark dungeon theme |
-| Manual deployments | ✅ GitHub Actions auto-deploy |
-| No design consistency | ✅ Matches single-player aesthetic |
+### API (`api.php`)
 
----
+| Action | Used by | Effect |
+|--------|---------|--------|
+| `join_queue`, `poll_queue`, `leave_queue` | 1v1 selection | 1v1 matchmaking |
+| `join_queue_5v5`, `poll_queue_5v5`, `leave_queue_5v5`, `force_bot_match_5v5` | 5v5 selection | 5v5 matchmaking |
+| `poll_status` | combat screen, every 2 s | Current state for this player, AFK detection |
+| `submit_move` | combat screen | Records the action; resolves the turn once both players (or the bot) have played; records stats at the end |
+| `submit_forced_switch` | combat screen (5v5) | Replaces a dead hero |
 
-## 🏗️ MVC Architecture (v2.0)
+Errors come back as `{"status": "error", "message": ...}` and the message is
+shown to the player.
 
-Le projet a été restructuré en MVC pour améliorer la maintenabilité.
-
-### Structure des dossiers
+### Combat loop
 
 ```
-php_test/
-├── app/                        # Front Controller MVC
-│   ├── index.php              # Point d'entrée unique
-│   ├── .htaccess              # Redirections Apache
-│   ├── Controllers/           # Contrôleurs
-│   │   ├── AuthController.php
-│   │   ├── AccountController.php
-│   │   ├── GameController.php
-│   │   ├── HomeController.php
-│   │   ├── LegalController.php
-│   │   ├── ApiController.php
-│   │   └── DebugController.php
-│   └── Repositories/          # Accès aux données (prévu)
-├── config/
-│   └── routes.php             # Définition des routes
-├── core/                      # Classes métier & MVC
-│   ├── Router.php             # Routeur
-│   ├── Controller.php         # Classe de base contrôleur
-│   └── View.php               # Moteur de vues
-├── views/                     # Templates
-│   ├── layouts/               # Layouts (main.php, home.php)
-│   ├── auth/                  # Vues authentification
-│   ├── account/               # Vue compte
-│   ├── game/                  # Vues jeu
-│   ├── home/                  # Vue accueil
-│   └── legal/                 # Vue mentions légales
-└── pages/                     # Anciennes pages (obsolètes)
+client                                  server
+──────                                  ──────
+poll_status (every 2 s)  ─────────────▶ load match + state, update last_poll,
+                                        forfeit the opponent after 60 s without poll
+                         ◀───────────── turn, both fighters, logs, actions, waiting_for_me
+player clicks an action
+submit_move              ─────────────▶ store the action; against a bot, pick its action
+                                        both actions in? resolve the turn, save state,
+                                        record stats when the fight is over
+next poll_status         ◀───────────── new turn and turnActions to animate
 ```
 
-### Routes principales
+The client also runs a 60-second action timer per turn; a player who lets it
+drop to 5 seconds forfeits.
 
-| Méthode | Route | Contrôleur | Description |
-|---------|-------|------------|-------------|
-| GET | `/` | HomeController::index | Accueil |
-| GET/POST | `/login` | AuthController | Connexion |
-| GET/POST | `/register` | AuthController | Inscription |
-| GET/POST | `/game/single` | GameController | Combat solo |
-| GET | `/game/multiplayer` | GameController | Menu multi |
-| GET/POST | `/game/multiplayer-selection` | GameController | Sélection 1v1 |
-| GET/POST | `/game/multiplayer-combat` | GameController | Combat multi |
-| GET/POST | `/game/5v5-selection` | GameController | Sélection 5v5 |
-| GET | `/account` | AccountController | Compte utilisateur |
-| GET | `/legal` | LegalController | Mentions légales |
+## Database
 
-### URL d'accès
+`full_install.sql` creates everything: `users`, `heroes`, `combat_stats`,
+`match_queue`, `teams`, `team_members` and `team_combat_state`, and inserts
+the nine heroes. `data/schema.sql`, `data/schema_teams.sql` and
+`data/repair_database.sql` are the older incremental scripts kept for existing
+installs.
 
-Point d'entrée MVC : `http://localhost/nodeTest2/mood-checker/php_test/app/`
+## Deployment
 
----
-
-## Technologies Used
-
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript
-- **Backend:** PHP 8.2+, MVC Pattern
-- **Database:** MySQL (horus_arena)
-- **Data Storage:** JSON (files pour matchmaking)
-- **Deployment:** GitHub Actions + SSH
-- **Version Control:** Git + GitHub
-
----
-
-**Last Updated:** July 2025  
-**Version:** 2.0 - MVC Migration  
-**Status:** ✅ MVC Complete (Simulation page still redirects)
+`.github/workflows/deploy.yml` runs on every push to `main`: it connects to the
+server over SSH (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_KEY`, `DEPLOY_PATH`
+secrets) and runs `git pull origin main` in the deployed working copy.
